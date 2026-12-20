@@ -1,3 +1,16 @@
+js_engine qjs;
+js_import jwt from /etc/nginx/gateway-jwt.js;
+
+# Allow public operations by both method and path. All other service REST routes require JWT.
+map "$request_method:$uri" $btl_public_api {
+  default 0;
+  ~^(GET|HEAD):/(identity|content|learning|game)/health/?$ 1;
+  ~^POST:/identity/v1/(users|sessions|sessions/google|password-resets)/?$ 1;
+  ~^PUT:/identity/v1/password-resets/?$ 1;
+  ~^(GET|HEAD):/content/v1/(topics|vocabulary|exams|speaking-prompts)/?$ 1;
+  ~^(GET|HEAD):/content/v1/(exams|questions|speaking-prompts)/[^/]+/?$ 1;
+}
+
 map $http_upgrade $connection_upgrade {
   default upgrade;
   '' close;
@@ -6,6 +19,8 @@ limit_req_zone $binary_remote_addr zone=tricehsk:10m rate=15r/s;
 server {
   listen 8080;
   server_tokens off;
+  # Resolve before service rewrites strip the namespace from the URI.
+  set $btl_public_request $btl_public_api;
   resolver 127.0.0.11 ipv6=off valid=2s;
   resolver_timeout 1s;
   client_max_body_size 3m;
@@ -31,10 +46,10 @@ server {
     default_type application/json;
     return 200 '{"service":"gateway","status":"UP"}';
   }
-  location /identity/ { limit_req zone=tricehsk burst=40 nodelay; set $identity_upstream ${IDENTITY_SERVICE_URL}; rewrite ^/identity/(.*)$ /$1 break; proxy_pass $identity_upstream; }
-  location /content/ { limit_req zone=tricehsk burst=40 nodelay; set $content_upstream ${CONTENT_SERVICE_URL}; rewrite ^/content/(.*)$ /$1 break; proxy_pass $content_upstream; }
-  location ~ ^/learning/(?:v1/|health$) { limit_req zone=tricehsk burst=40 nodelay; set $learning_upstream ${LEARNING_SERVICE_URL}; rewrite ^/learning/(.*)$ /$1 break; proxy_pass $learning_upstream; }
-  location /game/ { limit_req zone=tricehsk burst=40 nodelay; set $game_upstream ${GAME_SERVICE_URL}; rewrite ^/game/(.*)$ /$1 break; proxy_pass $game_upstream; }
+  location /identity/ { js_access jwt.authorize; limit_req zone=tricehsk burst=40 nodelay; set $identity_upstream ${IDENTITY_SERVICE_URL}; rewrite ^/identity/(.*)$ /$1 break; proxy_pass $identity_upstream; }
+  location /content/ { js_access jwt.authorize; limit_req zone=tricehsk burst=40 nodelay; set $content_upstream ${CONTENT_SERVICE_URL}; rewrite ^/content/(.*)$ /$1 break; proxy_pass $content_upstream; }
+  location ~ ^/learning/(?:v1/|health$) { js_access jwt.authorize; limit_req zone=tricehsk burst=40 nodelay; set $learning_upstream ${LEARNING_SERVICE_URL}; rewrite ^/learning/(.*)$ /$1 break; proxy_pass $learning_upstream; }
+  location /game/ { js_access jwt.authorize; limit_req zone=tricehsk burst=40 nodelay; set $game_upstream ${GAME_SERVICE_URL}; rewrite ^/game/(.*)$ /$1 break; proxy_pass $game_upstream; }
   location = /assessment/health { set $ai_upstream ${AI_SERVICE_URL}; proxy_pass $ai_upstream/health; }
   location /socket.io/ {
     set $socket_upstream ${GAME_SERVICE_URL};

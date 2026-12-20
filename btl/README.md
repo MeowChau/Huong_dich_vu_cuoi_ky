@@ -14,6 +14,14 @@ docker compose ps
 
 Dùng `docker compose up` cho lần mở tiếp theo. Sau khi cấu hình xong, mở `http://127.0.0.1:18080/login` trên hai cửa sổ. Dùng tài khoản học viên `chau@demo.test` và `hung@demo.test`. Các tài khoản dùng `DEMO_PASSWORD` trong `.env` do lệnh setup tạo. Tệp `.env` và thư mục khóa được Git bỏ qua.
 
+## Xác thực JWT tại Gateway
+
+Nginx xác minh chữ ký RS256 bằng khóa công khai của Identity, đồng thời kiểm tra thời hạn, nơi phát hành và đối tượng nhận của token. Trên các API REST cần đăng nhập của Identity, Content, Learning và Game, Gateway trả `401` với mã `GATEWAY_UNAUTHENTICATED` nếu JWT thiếu hoặc không hợp lệ. Đăng nhập, đăng ký, đặt lại mật khẩu, tra cứu học liệu công khai và các tuyến health giữ nguyên khả năng truy cập trước khi đăng nhập. Mỗi service tiếp tục kiểm tra quyền đối với tài nguyên của mình. Game xác thực các kết nối Socket.IO ở handshake của namespace.
+
+Để demo, gọi `GET /learning/v1/profiles/me` khi thiếu token để thấy `401`, sau đó đăng nhập và gọi cùng endpoint với `Authorization: Bearer <accessToken>` để thấy `200`. Có thể chạy `node acceptance.mjs` để kiểm tra các ca trên cùng ca tài khoản học viên bị từ chối quyền quản trị.
+
+[Minh chứng HTTP của Gateway](evidence/gateway-jwt.json)
+
 ## Thử luồng chạy
 
 - Đăng nhập hai tài khoản học viên. Tại sảnh Game PK, bấm Ghép trận và xác nhận sẵn sàng. Người đến lượt chọn đáp án. Sau 10 lượt (5 lượt mỗi người), hai cửa sổ hiển thị kết quả và trạng thái ghi thưởng. Game chốt tỷ số trong DB riêng rồi phát `MatchCompleted`. Learning ghi sổ qua RabbitMQ và trả `RewardApplied`.

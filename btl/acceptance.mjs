@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
-import {randomUUID} from 'node:crypto';
+import {randomUUID,sign} from 'node:crypto';
 import {setTimeout as pause} from 'node:timers/promises';
 
 const values=Object.fromEntries((await readFile(new URL('./.env',import.meta.url),'utf8')).split(/\r?\n/)
@@ -56,11 +56,32 @@ function wav() {
 }
 async function smoke() {
   for(const service of ['identity','content','learning','game','assessment','']) await api('Health '+service,(service?'/'+service:'')+'/health');
+  const protectedPath='/learning/v1/profiles/me';
+  const absent=await api('Gateway chặn yêu cầu thiếu JWT',protectedPath,{status:401});
+  assert.equal(absent.code,'GATEWAY_UNAUTHENTICATED');
+  const malformed=await api('Gateway chặn JWT sai định dạng',protectedPath,{status:401,token:'invalid'});
+  assert.equal(malformed.code,'GATEWAY_UNAUTHENTICATED');
   const email='smoke-'+randomUUID()+'@example.test';
   const registration={email,password,firstName:'Nghiệm thu'};
   const registered=await api('Đăng ký học viên','/identity/v1/users',{method:'POST',status:201,body:registration});
   await api('Từ chối email trùng','/identity/v1/users',{method:'POST',status:422,body:registration});
   const a=await login(email), admin=await login('admin@demo.test');
+  const [jwtHeader,jwtPayload,jwtSignature]=a.accessToken.split('.');
+  const signature=Buffer.from(jwtSignature,'base64url');
+  signature[0]^=1;
+  const badSignature=await api('Gateway chặn JWT sai chữ ký',protectedPath,{
+    status:401,token:[jwtHeader,jwtPayload,signature.toString('base64url')].join('.')
+  });
+  assert.equal(badSignature.code,'GATEWAY_UNAUTHENTICATED');
+
+  const claims=JSON.parse(Buffer.from(jwtPayload,'base64url').toString('utf8'));
+  const expiredClaims=Buffer.from(JSON.stringify({...claims,exp:Math.floor(Date.now()/1000)-60})).toString('base64url');
+  const expiredInput=jwtHeader+'.'+expiredClaims;
+  const demoKey=await readFile(new URL('./keys/private.pem',import.meta.url));
+  const expiredSignature=sign('RSA-SHA256',Buffer.from(expiredInput),demoKey).toString('base64url');
+  const expired=await api('Gateway chặn JWT hết hạn',protectedPath,{status:401,token:expiredInput+'.'+expiredSignature});
+  assert.equal(expired.code,'GATEWAY_UNAUTHENTICATED');
+
   await api('Hồ sơ tài khoản','/identity/v1/users/'+registered.id,{token:a.accessToken});
   const {items}=await api('Danh sách từ vựng','/content/v1/vocabulary');
   const question='f113e320-7c04-4c30-a88c-000000000001';
@@ -69,7 +90,10 @@ async function smoke() {
   await api('Từ chối bộ luyện có câu hỏi lặp','/content/v1/practice-sets',{
     method:'POST',status:422,token:admin.accessToken,body:{title:'Bộ bị lặp',questionIds:[question,question]}
   });
-  await api('Đọc tiến độ cá nhân','/learning/v1/profiles/me',{token:a.accessToken});
+  const profile=await api('Gateway chuyển tiếp JWT hợp lệ',protectedPath,{token:a.accessToken});
+  assert.equal(profile.userId,registered.id);
+  const studentWithoutAdminRole=await api('Content kiểm tra quyền quản trị','/content/v1/question-bank',{token:a.accessToken,status:403});
+  assert.equal(studentWithoutAdminRole.code,'FORBIDDEN');
   await api('Mục tiêu HSK sai','/learning/v1/profiles/me/goals',{method:'PATCH',status:422,token:a.accessToken,body:{targetHskLevel:0}});
   await api('Lưu từ cần ôn','/learning/v1/vocabulary-progress',{
     method:'POST',status:201,token:a.accessToken,body:{vocabularyId:items[0].id,status:'needs_review'}

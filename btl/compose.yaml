@@ -36,10 +36,13 @@ services:
       retries: 20
   gateway:
     image: nginx:alpine
+    command: ["nginx", "-g", "load_module /usr/lib/nginx/modules/ngx_http_js_module.so; daemon off;"]
     ports:
       - "127.0.0.1:${BTL_PORT:-18080}:8080"
     volumes:
       - ./gateway.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./gateway-jwt.js:/etc/nginx/gateway-jwt.js:ro
+      - ./keys/public.pem:/run/keys/public.pem:ro
       - ./web:/usr/share/nginx/html:ro
     environment:
       IDENTITY_SERVICE_URL: http://identity:3000

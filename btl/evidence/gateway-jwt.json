@@ -1,0 +1,71 @@
+{
+  "startedAt": "2026-12-20T16:06:43.348Z",
+  "environment": "Docker Compose local",
+  "passed": true,
+  "acceptanceRequests": 47,
+  "checks": [
+    {
+      "name": "Gateway chặn yêu cầu thiếu JWT",
+      "method": "GET",
+      "path": "/learning/v1/profiles/me",
+      "status": 401,
+      "elapsedMs": 4
+    },
+    {
+      "name": "Gateway chặn JWT sai định dạng",
+      "method": "GET",
+      "path": "/learning/v1/profiles/me",
+      "status": 401,
+      "elapsedMs": 4
+    },
+    {
+      "name": "Gateway chặn JWT sai chữ ký",
+      "method": "GET",
+      "path": "/learning/v1/profiles/me",
+      "status": 401,
+      "elapsedMs": 9
+    },
+    {
+      "name": "Gateway chặn JWT hết hạn",
+      "method": "GET",
+      "path": "/learning/v1/profiles/me",
+      "status": 401,
+      "elapsedMs": 5
+    },
+    {
+      "name": "Gateway chuyển tiếp JWT hợp lệ",
+      "method": "GET",
+      "path": "/learning/v1/profiles/me",
+      "status": 200,
+      "elapsedMs": 12
+    },
+    {
+      "name": "Content kiểm tra quyền quản trị",
+      "method": "GET",
+      "path": "/content/v1/question-bank",
+      "status": 403,
+      "elapsedMs": 6
+    },
+    {
+      "name": "Health ",
+      "method": "GET",
+      "path": "/health",
+      "status": 200,
+      "elapsedMs": 4
+    },
+    {
+      "name": "Danh sách từ vựng",
+      "method": "GET",
+      "path": "/content/v1/vocabulary",
+      "status": 200,
+      "elapsedMs": 11
+    },
+    {
+      "name": "Đăng ký học viên",
+      "method": "POST",
+      "path": "/identity/v1/users",
+      "status": 201,
+      "elapsedMs": 46
+    }
+  ]
+}
