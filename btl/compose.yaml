@@ -51,6 +51,7 @@ services:
       GAME_SERVICE_URL: http://realtime-game:3000
       AI_SERVICE_URL: http://ai-assessment:3000
       STUDENT_WEB_URL: http://student-web:3002
+      BTL_GATEWAY_HTTPS_HOST: ${BTL_GATEWAY_HTTPS_HOST:-unused.invalid}
     depends_on:
       student-web:
         condition: service_healthy
