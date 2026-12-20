@@ -23,6 +23,38 @@ paths:
           description: Hết hạn chờ phụ thuộc
       security:
       - bearer: []
+    patch:
+      summary: Cập nhật trình độ HSK và mục tiêu học tập
+      security:
+      - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                currentHskLevel:
+                  type: integer
+                  minimum: 1
+                  maximum: 9
+                targetHskLevel:
+                  type: integer
+                  minimum: 1
+                  maximum: 9
+              anyOf:
+              - required: [currentHskLevel]
+              - required: [targetHskLevel]
+            example:
+              currentHskLevel: 2
+              targetHskLevel: 3
+      responses:
+        '200':
+          description: Đã lưu và trả lại trình độ cùng mục tiêu HSK
+        '401':
+          description: Yêu cầu đăng nhập
+        '422':
+          description: Thiếu cấp HSK, cấp HSK không hợp lệ hoặc mục tiêu thấp hơn trình độ hiện tại
   /v1/profiles/me/goals:
     patch:
       summary: Mục tiêu học không được thấp hơn trình độ hiện tại

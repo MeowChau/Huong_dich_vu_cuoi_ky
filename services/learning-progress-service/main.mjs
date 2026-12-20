@@ -9,6 +9,17 @@ const db = await connect(new URL('./schema.sql',import.meta.url),[['002-attempts
 async function profile(client,userId,level=1) {
   await client.query('INSERT INTO profiles(user_id,level,target) VALUES($1,$2,$2) ON CONFLICT DO NOTHING',[userId,level]);
 }
+async function updateStudyProfile(user, current, target) {
+  await profile(db,user.id,hsk(user.level));
+  const {rows:[updated]}=await db.query(
+    'UPDATE profiles SET level=COALESCE($2::int,level),target=COALESCE($3::int,target) ' +
+    'WHERE user_id=$1 AND COALESCE($3::int,target)>=COALESCE($2::int,level) ' +
+    'RETURNING level AS "currentHskLevel",target AS "targetHskLevel"',
+    [user.id,current,target]
+  );
+  if (!updated) fail(422,'TARGET_BELOW_CURRENT','Mục tiêu HSK không được thấp hơn trình độ hiện tại');
+  return updated;
+}
 const queue=broker(db,'learning',['AccountCreated','MatchCompleted','AssessmentCompleted','AssessmentFailed','AssessmentRetried'],
   async (topic,event) => {
     if (topic==='MatchCompleted' && process.env.DEMO_FAULTS==='true') await pause(Math.min(15000,Number(process.env.LEARNING_REWARD_DELAY_MS)||0));
@@ -54,12 +65,24 @@ await start('learning',db,route=>{
     const {rows:[activity]}=await db.query('SELECT count(*)::int AS days, bool_or(day=$2::date) AS today FROM checkins WHERE user_id=$1',[user.id,studyDay()]);
     return {data:{userId:row.user_id,currentHskLevel:row.level,targetHskLevel:row.target,spiritStoneBalance:row.balance,studyDays:activity.days,checkedInToday:activity.today??false}};
   });
+  route('patch','/v1/profiles/me',async req=>{
+    const user=viewer(req);
+    const {currentHskLevel,targetHskLevel}=req.body ?? {};
+    if (currentHskLevel===undefined && targetHskLevel===undefined) {
+      fail(422,'EMPTY_PROFILE_UPDATE','Chọn trình độ hoặc mục tiêu HSK để lưu');
+    }
+    if ((currentHskLevel!==undefined && !Number.isInteger(currentHskLevel)) ||
+        (targetHskLevel!==undefined && !Number.isInteger(targetHskLevel))) {
+      fail(422,'INVALID_HSK_LEVEL','Cấp HSK phải là số nguyên từ 1 đến 9');
+    }
+    return {data:await updateStudyProfile(user,
+      currentHskLevel===undefined?null:hsk(currentHskLevel),
+      targetHskLevel===undefined?null:hsk(targetHskLevel))};
+  });
   route('patch','/v1/profiles/me/goals',async req=>{
-    const user=viewer(req), target=hsk(req.body?.targetHskLevel);
-    await profile(db,user.id,hsk(user.level));
-    const updated=await db.query('UPDATE profiles SET target=$2 WHERE user_id=$1 AND level<=$2 RETURNING target',[user.id,target]);
-    if (!updated.rowCount) fail(422,'TARGET_BELOW_CURRENT','Mục tiêu thấp hơn trình độ hiện tại');
-    return {data:{targetHskLevel:target}};
+    const user=viewer(req);
+    const {targetHskLevel}=await updateStudyProfile(user,null,hsk(req.body?.targetHskLevel));
+    return {data:{targetHskLevel}};
   });
   route('post','/v1/check-ins',async req=>{
     const user=viewer(req);

@@ -191,7 +191,7 @@ paths:
               audioBase64: UklGRg==
   /internal/v1/question-batches:
     get:
-      summary: Lấy bộ câu hỏi riêng cho Game
+      summary: Lấy 10 câu hỏi PK cùng cấp HSK cho một trận
       responses:
         '200':
           description: Thành công
@@ -200,7 +200,7 @@ paths:
               schema:
                 type: object
         '409':
-          description: Lấy bộ câu hỏi riêng cho Game — yêu cầu bị từ chối
+          description: Cấp HSK được chọn có ít hơn 10 câu hỏi đang bật cho PK
         '503':
           description: Không thể kết nối tới phụ thuộc
         '504':

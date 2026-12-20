@@ -3,7 +3,8 @@ import Redis from 'ioredis';
 import {Server} from 'socket.io';
 import {connect, transaction, emit} from '../common/db.mjs';
 import {broker} from '../common/broker.mjs';
-import {call, env, fail, hsk, identifier, start, viewer} from '../common/runtime.mjs';
+import {PK_QUESTION_COUNT} from '../common/pk-rules.mjs';
+import {ApiError, call, env, fail, hsk, identifier, start, viewer} from '../common/runtime.mjs';
 import {scoreAnswer,baseReward,winner} from './scoring.mjs';
 
 const db=await connect(new URL('./schema.sql',import.meta.url),[
@@ -14,6 +15,14 @@ redis.on('error',error=>console.error('game redis',error.message));
 const TURN_MS=10000;
 const REVEAL_MS=1500;
 let socketServer;
+
+function socketProblem(error) {
+  if (error instanceof ApiError) {
+    return {status:error.status,code:error.code,message:error.message};
+  }
+  console.error('game socket',error?.code ?? error?.name);
+  return {status:503,code:'PK_UNAVAILABLE',message:'Phòng PK chưa sẵn sàng. Vui lòng thử lại.'};
+}
 
 function publicMatch(row) {
   const state=row.state;
@@ -48,6 +57,10 @@ async function update(c,row) {
     [row.id,JSON.stringify(row.state),row.stage,row.deadline]);
   return row;
 }
+async function currentStudyLevel(authorization) {
+  const profile=await call(env('LEARNING_SERVICE_URL'),'/v1/profiles/me',{headers:{authorization}});
+  return hsk(profile.currentHskLevel);
+}
 async function findMatch(user,requestedLevel) {
   const level=hsk(requestedLevel ?? user.level);
   try { await redis.ping(); } catch { fail(503,'MATCHMAKING_UNAVAILABLE','Hàng đợi ghép trận chưa sẵn sàng'); }
@@ -73,7 +86,7 @@ async function findMatch(user,requestedLevel) {
       const order=await redis.zrange('matchmaking:'+level,0,-1);
       waiting.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
       const {questions}=await call(env('CONTENT_SERVICE_URL'),'/internal/v1/question-batches?hskLevel='+level);
-      if (!Array.isArray(questions) || questions.length<5) fail(503,'CONTENT_BATCH_UNAVAILABLE','Chưa lấy đủ câu hỏi cho trận');
+      if (!Array.isArray(questions) || questions.length!==PK_QUESTION_COUNT) fail(503,'CONTENT_BATCH_UNAVAILABLE','Chưa lấy đủ câu hỏi cho trận');
       const users=waiting.map(item=>item.user_id), blank=()=>Object.fromEntries(users.map(id=>[id,0]));
       const labels=await redis.mget(...waiting.map(item=>'pk:label:'+item.id));
       const names=Object.fromEntries(users.map((id,index)=>[id,labels[index]]));
@@ -232,7 +245,11 @@ const queue=broker(db,'game',['RewardApplied'],async (_topic,event)=>{
 });
 
 await start('game',db,route=>{
-  route('post','/v1/matchmaking-tickets',async req=>({data:await findMatch(viewer(req),req.body?.hskLevel)}));
+  route('post','/v1/matchmaking-tickets',async req=>{
+    const user=viewer(req);
+    const level=req.body?.hskLevel ?? await currentStudyLevel(req.headers.authorization);
+    return {data:await findMatch(user,level)};
+  });
   route('get','/v1/matchmaking-tickets/:id',async req=>{
     const {rows:[row]}=await db.query('SELECT id AS "ticketId",status,match_id AS "matchId" FROM tickets WHERE id=$1 AND user_id=$2',[identifier(req.params.id),viewer(req).id]);
     if(!row) fail(404,'TICKET_NOT_FOUND','Không tìm thấy phiếu ghép trận');
@@ -269,13 +286,25 @@ await start('game',db,route=>{
   attach(server) {
     const io=new Server(server,{serveClient:true});
     socketServer=io.of('/game');
-    socketServer.use((socket,next)=>{
+    socketServer.use(async(socket,next)=>{
       try {
-        let token=socket.handshake.auth?.token;
-        if (typeof token!=='string') token='';
-        socket.data.user=viewer({headers:{authorization:token.startsWith('Bearer ')?token:'Bearer '+token}});
+        const token=socket.handshake.auth?.token;
+        const bearer=typeof token==='string'?token:'';
+        const authorization=bearer.startsWith('Bearer ')?bearer:'Bearer '+bearer;
+        const user=viewer({headers:{authorization}});
+        if (!socket.handshake.query.roomId) {
+          user.level=await currentStudyLevel(authorization).catch(error=>{
+            if (error.status>=500) return user.level;
+            throw error;
+          });
+        }
+        socket.data.user=user;
+        socket.data.authorization=authorization;
         next();
-      } catch { next(new Error('UNAUTHENTICATED')); }
+      } catch(error) {
+        const problem=socketProblem(error);
+        next(Object.assign(new Error(problem.code),{data:problem}));
+      }
     });
     socketServer.on('connection',socket=>{
       const user=socket.data.user;
@@ -287,7 +316,7 @@ await start('game',db,route=>{
       socket.on('disconnect',()=>socketServer.to('level:'+user.level).emit('online_count_update',{hskLevel:user.level,count:presence()}));
       const use=(event,handler)=>socket.on(event,async (body,ack)=>{
         try {const value=await handler(body??{});if(typeof ack==='function') ack({ok:true,...value});}
-        catch(error){if(typeof ack==='function') ack({ok:false,code:error.code,message:error.message});}
+        catch(error){if(typeof ack==='function') ack({ok:false,...socketProblem(error)});}
       });
       use('find_match',async body=>{
         if (body.roomId) {
@@ -302,8 +331,9 @@ await start('game',db,route=>{
           }
           return {};
         }
-        if (body.hskLevel!==undefined && hsk(body.hskLevel)!==user.level) fail(403,'HSK_LEVEL_MISMATCH','Hãy ghép trận theo trình độ hiện tại');
-        return findMatch(user,body.hskLevel);
+        const level=await currentStudyLevel(socket.data.authorization);
+        if (body.hskLevel!==undefined && hsk(body.hskLevel)!==level) fail(403,'HSK_LEVEL_MISMATCH','Hãy ghép trận theo trình độ hiện tại');
+        return findMatch(user,level);
       });
       use('cancel_match',body=>cancelMatch(user,body.roomId));
       use('player_ready',async body=>({match:await ready(user.id,body.roomId)}));

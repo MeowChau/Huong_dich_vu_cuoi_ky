@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react"
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion"
 import { STUDENT_NAV, PUBLIC_NAV, isActiveRoute } from "@/lib/navigation"
 import { btlEnabled } from "@/lib/api/config";
-import { Menu, Mic, UserRound, X } from "lucide-react"
+import { BookOpen, LayoutGrid, Menu, Mic, UserRound, X } from "lucide-react"
 import Image from "next/image"
 import { NavigationLink as Link } from "@/components/shell/navigation-protection";
 import { usePathname } from "next/navigation"
@@ -63,7 +63,7 @@ export function LandingNav({
   }, [])
 
   // Safari may tint browser chrome from the document/fixed header instead of
-  // theme-color alone. Keep all three surfaces on the same opaque theme token.
+  // theme-color alone. Match the landing canvas to the header for this effect.
   useEffect(() => {
     const root = document.documentElement
     const previousRootColor = root.style.backgroundColor
@@ -82,8 +82,10 @@ export function LandingNav({
         .getPropertyValue(solidSurface ? "--white" : "--header-background")
         .trim()
       if (!color) return
-      root.style.backgroundColor = color
-      document.body.style.backgroundColor = color
+      if (isLanding) {
+        root.style.backgroundColor = color
+        document.body.style.backgroundColor = color
+      }
       tags.forEach(tag => tag.setAttribute("content", color))
     }
     syncColor()
@@ -94,8 +96,10 @@ export function LandingNav({
 
     return () => {
       observer.disconnect()
-      root.style.backgroundColor = previousRootColor
-      document.body.style.backgroundColor = previousBodyColor
+      if (isLanding) {
+        root.style.backgroundColor = previousRootColor
+        document.body.style.backgroundColor = previousBodyColor
+      }
       if (ownedTag) ownedTag.remove()
       else tags.forEach((tag, index) => {
         const content = previousContents[index]
@@ -103,7 +107,7 @@ export function LandingNav({
         else if (content !== undefined) tag.setAttribute("content", content)
       })
     }
-  }, [solidSurface])
+  }, [isLanding, solidSurface])
 
   useEffect(() => {
     setMobileOpen(false)
@@ -135,7 +139,10 @@ export function LandingNav({
   const btlLinks = [...supported, { label: "Luyện phát âm", href: "/practice/speaking", icon: Mic }];
   const roleLinks = btlEnabled ? btlLinks : STUDENT_NAV.slice(0, 6)
   const mobileLinks = btlEnabled ? btlLinks : STUDENT_NAV
-  const navLinks = PUBLIC_NAV
+  const navLinks = btlEnabled ? [
+    { label: "Hoạt động", href: "/#chuc-nang", icon: LayoutGrid },
+    { label: "Kho học liệu", href: "/#hoc-lieu", icon: BookOpen },
+  ] : PUBLIC_NAV
 
   return (
     <>

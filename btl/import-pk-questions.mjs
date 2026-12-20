@@ -1,5 +1,6 @@
 import { writeFile } from 'node:fs/promises';
 import { setTimeout as wait } from 'node:timers/promises';
+import { PK_QUESTION_COUNT } from '../services/common/pk-rules.mjs';
 
 const source = 'https://api.tricehsk.id.vn/api/v1';
 const sampleSize = 15;
@@ -62,7 +63,7 @@ for (const hskLevel of [1,2,3]) {
     }
     if (questions.size>=sampleSize) break;
   }
-  if (questions.size<5) throw new Error('Chưa có đủ câu trắc nghiệm chữ từ bản gốc cho HSK '+hskLevel);
+  if (questions.size<PK_QUESTION_COUNT) throw new Error('Chưa có đủ câu trắc nghiệm chữ từ bản gốc cho HSK '+hskLevel);
   items.push(...[...questions.values()].slice(0,sampleSize));
   console.log('HSK '+hskLevel+': '+Math.min(questions.size,sampleSize)+' câu hỏi từ bài luyện thật');
 }

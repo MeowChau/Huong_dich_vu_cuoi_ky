@@ -56,6 +56,19 @@ function studentView(student: Student): HskUser {
   };
 }
 
+export type BtlStudyProfile = {
+  currentHskLevel: number;
+  targetHskLevel: number;
+  spiritStoneBalance: number;
+  studyDays: number;
+  checkedInToday: boolean;
+};
+
+export async function getBtlStudyProfile(token?: string) {
+  const access = token ?? (await cookies()).get(ACCESS_COOKIE)?.value;
+  return gateway<BtlStudyProfile>("/learning/v1/profiles/me", { token: access });
+}
+
 export async function getBtlUser(): Promise<HskUser | null> {
   const jar = await cookies();
   const token = jar.get(ACCESS_COOKIE)?.value;
@@ -270,6 +283,9 @@ export async function btlHskRoute(request: NextRequest, path: string) {
     const word = /^btl\/admin\/vocabulary\/([\da-f-]+)$/i.exec(path)?.[1];
     if (request.method === "PATCH" && word && uuid.test(word)) {
       return json(await gateway("/content/v1/vocabulary/" + word, { method: "PATCH", token, data: await request.json() }));
+    }
+    if (route === "PATCH btl/learning/profile") {
+      return json(await gateway("/learning/v1/profiles/me", { method: "PATCH", token, data: await request.json() }));
     }
     if (route === "PATCH btl/learning/goals") {
       return json(await gateway("/learning/v1/profiles/me/goals", { method: "PATCH", token, data: await request.json() }));

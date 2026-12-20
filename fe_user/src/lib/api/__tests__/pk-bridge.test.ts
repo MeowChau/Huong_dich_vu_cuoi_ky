@@ -43,7 +43,9 @@ describe("request-owned Socket.IO transport", () => {
   ])("derives the PK namespace from the existing REST URL %s", async (api, socketUrl) => {
     process.env.HSK_API_URL = api;
     const transport = mockSocket(); supply(transport);
-    const stream = pkEventStream("one-account", 1, new AbortController().signal);
+    const opening = pkEventStream("one-account", 1, new AbortController().signal);
+    transport.emit("pk_connected", {});
+    const stream = await opening;
     expect(io).toHaveBeenCalledWith(socketUrl, expect.any(Object));
     await stream.cancel();
   });
@@ -51,12 +53,15 @@ describe("request-owned Socket.IO transport", () => {
   it("relays events without exposing the token and closes only the cancelled request's socket", async () => {
     const one = mockSocket(), two = mockSocket(); supply(one); supply(two);
     const controller = new AbortController();
-    const stream = pkEventStream("private-access-token", 1, controller.signal);
-    const other = pkEventStream("private-access-token", 1, new AbortController().signal);
+    const opening = pkEventStream("private-access-token", 1, controller.signal);
+    const otherOpening = pkEventStream("private-access-token", 1, new AbortController().signal);
+    one.emit("pk_connected", { userId: 2, hskLevel: 1, count: 3 });
+    two.emit("pk_connected", {});
+    const stream = await opening;
+    const other = await otherOpening;
     const reader = stream.getReader();
     expect(new TextDecoder().decode((await reader.read()).value)).not.toContain("private-access-token");
     expect(io).toHaveBeenCalledWith("http://localhost:3001/game", expect.objectContaining({ auth: { token: "private-access-token" }, transports: ["websocket"], forceNew: true }));
-    one.emit("pk_connected", { userId: 2, hskLevel: 1, count: 3 });
     expect(new TextDecoder().decode((await reader.read()).value)).toContain("pk_connected");
     await reader.cancel();
     expect(one.socket.disconnect).toHaveBeenCalledTimes(1);
@@ -76,7 +81,9 @@ describe("request-owned Socket.IO transport", () => {
 
   it("keeps the event stream connected after acknowledging a command", async () => {
     const streamSocket = mockSocket(), commandSocket = mockSocket(); supply(streamSocket); supply(commandSocket);
-    const stream = pkEventStream("one-account", 1, new AbortController().signal);
+    const opening = pkEventStream("one-account", 1, new AbortController().signal);
+    streamSocket.emit("pk_connected", {});
+    const stream = await opening;
     const pending = sendPkCommand("one-account", { event: "submit_answer", hskLevel: 1, roomId: "room", questionId: 8, optionId: "B" });
     commandSocket.emit("pk_connected", {});
     await expect(pending).resolves.toEqual({ ok: true });
@@ -85,13 +92,53 @@ describe("request-owned Socket.IO transport", () => {
     await stream.cancel();
   });
 
-  it("preserves backend rejections and closes the command connection", async () => {
+  it.each([
+    [409, "TURN_NOT_OWNED", "Chưa đến lượt."],
+    [503, "MATCHMAKING_UNAVAILABLE", "Hàng đợi chưa sẵn sàng."],
+    [504, "DEPENDENCY_UNAVAILABLE", "Hết hạn chờ học liệu."],
+  ])("preserves status %i from Game and closes the command socket", async (status, code, message) => {
+    const command = mockSocket(); supply(command);
+    command.acknowledge.mockResolvedValue({ ok: false, status, code, message });
+    const pending = sendPkCommand("one-account", { event: "player_ready", hskLevel: 1, roomId: "room" });
+    command.emit("pk_connected", {});
+    await expect(pending).rejects.toMatchObject({ status, code, message });
+    expect(command.socket.disconnect).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps legacy business rejections without a status as 422", async () => {
     const command = mockSocket(); supply(command);
     command.acknowledge.mockResolvedValue({ ok: false, message: "Chưa đến lượt." });
     const pending = sendPkCommand("one-account", { event: "player_ready", hskLevel: 1, roomId: "room" });
     command.emit("pk_connected", {});
-    await expect(pending).resolves.toEqual({ ok: false, message: "Chưa đến lượt." });
+    await expect(pending).rejects.toMatchObject({ status: 422, message: "Chưa đến lượt." });
+  });
+
+  it.each([
+    [new Error("websocket error"), 503],
+    [new Error("timeout"), 504],
+    [Object.assign(new Error("UNAUTHENTICATED"), {
+      data: { status: 401, code: "UNAUTHENTICATED", message: "Phiên đăng nhập không hợp lệ." },
+    }), 401],
+  ])("returns the handshake failure for both commands and streams (%s)", async (error, status) => {
+    const command = mockSocket(), stream = mockSocket(); supply(command); supply(stream);
+    const pending = sendPkCommand("one-account", { event: "find_match", hskLevel: 1 });
+    const opening = pkEventStream("one-account", 1, new AbortController().signal);
+    const responses = [pending, opening].map(result => expect(result).rejects.toMatchObject({ status }));
+    command.emit("connect_error", error);
+    stream.emit("connect_error", error);
+    await Promise.all(responses);
+    expect(command.acknowledge).not.toHaveBeenCalled();
     expect(command.socket.disconnect).toHaveBeenCalledTimes(1);
+    expect(stream.socket.disconnect).toHaveBeenCalledTimes(1);
+  });
+
+  it("classifies an unanswered command as 504 after connecting", async () => {
+    const command = mockSocket(); supply(command);
+    command.acknowledge.mockRejectedValue(new Error("operation has timed out"));
+    const pending = sendPkCommand("one-account", { event: "find_match", hskLevel: 1 });
+    command.emit("pk_connected", {});
+    await expect(pending).rejects.toMatchObject({ status: 504, code: "PK_TIMEOUT" });
+    expect(command.acknowledge).toHaveBeenCalledTimes(1);
   });
 
   it("carries the room to the new command socket when resuming a match", async () => {
@@ -102,11 +149,11 @@ describe("request-owned Socket.IO transport", () => {
     await expect(pending).resolves.toEqual({ ok: true });
   });
 
-  it("rejects failed authentication and releases the socket", async () => {
+  it("reports a disconnect as 503 and releases the command socket", async () => {
     const command = mockSocket(); supply(command);
     const pending = sendPkCommand("expired-session", { event: "find_match", hskLevel: 1 });
     command.emit("disconnect", "io server disconnect");
-    await expect(pending).rejects.toThrow("Kết nối PK bị gián đoạn");
+    await expect(pending).rejects.toMatchObject({ status: 503, code: "PK_UNAVAILABLE" });
     expect(command.acknowledge).not.toHaveBeenCalled();
     expect(command.socket.disconnect).toHaveBeenCalledTimes(1);
   });
@@ -114,9 +161,11 @@ describe("request-owned Socket.IO transport", () => {
   it("times out if backend authentication never completes", async () => {
     const command = mockSocket(); supply(command);
     const pending = sendPkCommand("one-account", { event: "find_match", hskLevel: 1 });
-    const rejected = expect(pending).rejects.toThrow("Máy chủ PK chưa phản hồi");
+    const transport = mockSocket(); supply(transport);
+    const opening = pkEventStream("one-account", 1, new AbortController().signal);
+    const errors = [pending, opening].map(result => expect(result).rejects.toMatchObject({ status: 504 }));
     jest.advanceTimersByTime(20000);
-    await rejected;
+    await Promise.all(errors);
     expect(command.socket.disconnect).toHaveBeenCalledTimes(1);
     expect(command.acknowledge).not.toHaveBeenCalled();
   });

@@ -2,6 +2,7 @@ import { NavigationLink as Link } from "@/components/shell/navigation-protection
 import { ArrowUpRight, Trophy } from "lucide-react";
 import { requireApiUser, serverApi } from "@/lib/api/server";
 import { publicMedia, btlEnabled } from "@/lib/api/config";
+import { getBtlStudyProfile } from "@/lib/api/btl";
 import { validHskLevel } from "@/lib/hsk";
 import { userDisplayName } from "@/lib/user-display";
 import { ApiError } from "@/lib/api/client";
@@ -14,7 +15,7 @@ export const metadata = { title: "Game PK (1 vs 1)" };
 
 export default async function GamesPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const user = await requireApiUser();
-  const level = validHskLevel(user.currentHskLevel);
+  const level = validHskLevel(btlEnabled ? (await getBtlStudyProfile()).currentHskLevel : user.currentHskLevel);
   const unit = btlEnabled ? "Linh Thạch" : "EXP";
   const query = { ...parseCatalogQuery(await searchParams), hskLevel: level === null ? "" : String(level) };
   const history = await serverApi<PageData<PkHistory>>(

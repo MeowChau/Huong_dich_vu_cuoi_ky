@@ -1,6 +1,7 @@
 import { getLegacyUser } from "@/lib/api/server"
-import { apiRole, publicMedia } from "@/lib/api/config"
+import { apiRole, btlEnabled, publicMedia } from "@/lib/api/config"
 import { LandingNav } from "@/components/landing/landing-nav"
+import { BtlHome } from "@/components/landing/btl-home"
 import { Hero } from "@/components/landing/hero"
 import { TrustBar } from "@/components/landing/trust-bar"
 import { HowItWorks } from "@/components/landing/how-it-works"
@@ -17,10 +18,21 @@ import { getCatalogOverview } from "@/lib/api/catalog"
 import { userDisplayName } from "@/lib/user-display"
 
 export default async function LandingPage() {
-  const [user, catalog] = await Promise.all([getLegacyUser().catch(() => null), getCatalogOverview()])
+  const [user, catalog] = await Promise.all([getLegacyUser().catch(() => null), btlEnabled ? null : getCatalogOverview()])
   const displayName = user ? userDisplayName(user) : ""
   const role: NavRole = user ? apiRole(user) : "student"
   const avatarUrl = publicMedia(user?.photo?.path)
+
+  if (catalog === null) {
+    return (
+      <div className="min-h-screen bg-paper">
+        <LandingNav user={user} displayName={displayName} role={role} avatarUrl={avatarUrl} variant="app" />
+        <main>
+          <BtlHome signedIn={Boolean(user)} admin={role === "admin"} />
+        </main>
+      </div>
+    )
+  }
 
   return (
     <main className="min-h-screen">

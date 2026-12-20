@@ -33,11 +33,11 @@ export function SpeakingPractice({ prompts, initialLevel, catalogUnavailable }: 
   const prompt = custom ? undefined : available.find(item => item.id === selected) ?? available[0];
   const reference = custom ? typed : prompt?.hanzi ?? "";
 
-  return <div className="flex flex-col gap-6">
+  return <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
     <PageHeading title="Luyện phát âm" description="Chọn một câu luyện, đọc vào micro và xem kết quả phát âm.">
       {btlEnabled && <Link href="/practice/speaking/history" className="hsk-button-secondary">Lịch sử phát âm</Link>}
     </PageHeading>
-    <section className="hsk-panel flex max-w-3xl flex-col gap-4">
+    <section className="hsk-panel flex flex-col gap-4">
       {catalogUnavailable && <p className="hsk-notice" role="status">Chưa tải được kho câu luyện. Bạn vẫn có thể tự nhập nội dung để đọc.</p>}
       {levels.length > 0 && <>
         <div className="flex flex-wrap gap-2">
@@ -46,7 +46,7 @@ export function SpeakingPractice({ prompts, initialLevel, catalogUnavailable }: 
           <button type="button" className={custom ? "hsk-button" : "hsk-button-secondary"} aria-pressed={custom} disabled={busy}
             onClick={() => { setCustom(true); setAssessment(null); }}>Tự nhập câu</button>
         </div>
-        {!custom && <div className="grid gap-4 sm:grid-cols-[8rem_1fr]">
+        {!custom && <div className="grid gap-4 sm:grid-cols-[8rem_minmax(0,1fr)]">
           <label className="hsk-label">Cấp HSK
             <select className="hsk-input" value={level} disabled={busy}
               onChange={event => { setLevel(Number(event.target.value)); setSelected(undefined); setAssessment(null); }}>

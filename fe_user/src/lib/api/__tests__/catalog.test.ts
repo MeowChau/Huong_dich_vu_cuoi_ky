@@ -22,10 +22,10 @@ describe("real admin catalog shape", () => {
     expect(result[0]?.contents[0]?.file_url).toBe("/practice/sets/7/attempt");
     expect(result[0]?.course.description).toContain("AI 小语，你好！");
   });
-  it("keeps partial catalog failures visible without fabricating statistics", async () => {
+  it.each(["offline", "null body"])("keeps a partial catalog failure visible (%s)", async failure => {
     const original=global.fetch;
-    const fetchMock=jest.fn().mockRejectedValueOnce(new Error("offline"))
-      .mockResolvedValueOnce(new Response(JSON.stringify({data:[],total:12})))
+    const first = failure === "offline" ? jest.fn().mockRejectedValueOnce(new Error("offline")) : jest.fn().mockResolvedValueOnce(new Response("null"));
+    const fetchMock=first.mockResolvedValueOnce(new Response(JSON.stringify({data:[],total:12})))
       .mockResolvedValueOnce(new Response(JSON.stringify({data:[],total:12})))
       .mockResolvedValueOnce(new Response("[]"));
     global.fetch=fetchMock;

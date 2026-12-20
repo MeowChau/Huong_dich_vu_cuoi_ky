@@ -16,7 +16,7 @@ Dùng `docker compose up` cho lần mở tiếp theo. Sau khi cấu hình xong, 
 
 ## Thử luồng chạy
 
-- Đăng nhập hai tài khoản học viên. Tại sảnh Game PK, bấm Ghép trận và xác nhận sẵn sàng. Người đến lượt chọn đáp án. Sau 5 lượt, hai cửa sổ hiển thị kết quả và trạng thái ghi thưởng. Game chốt tỷ số trong DB riêng rồi phát `MatchCompleted`. Learning ghi sổ qua RabbitMQ và trả `RewardApplied`.
+- Đăng nhập hai tài khoản học viên. Tại sảnh Game PK, bấm Ghép trận và xác nhận sẵn sàng. Người đến lượt chọn đáp án. Sau 10 lượt (5 lượt mỗi người), hai cửa sổ hiển thị kết quả và trạng thái ghi thưởng. Game chốt tỷ số trong DB riêng rồi phát `MatchCompleted`. Learning ghi sổ qua RabbitMQ và trả `RewardApplied`.
 - Mục Từ vựng dùng thẻ gốc của Web học viên và lưu trạng thái Đã nhớ hoặc Cần ôn vào Learning. Mục Hồ sơ hiển thị tài khoản, mục tiêu và số dư.
 - Ở mục Luyện phát âm, chọn câu theo cấp HSK hoặc tự nhập tiếng Trung. Bản nhập mẫu lấy các bài công khai từ `GET /api/v1/practice-sets?skill=SPEAKING` và `GET /api/v1/practice-sets/{id}` của API TriceHSK gốc. Content giữ bản sao câu đọc, pinyin và nghĩa. Khi chấm một câu trong kho, hệ thống đối chiếu mã câu với văn bản gốc. Learning lưu tác vụ, AI chấm và trả kết quả qua RabbitMQ. Chạy `node import-speaking-prompts.mjs` rồi build lại Content để cập nhật bộ câu.
 - Chấm thật dùng `ASSESSMENT_MODE=azure` cùng `AZURE_SPEECH_KEY` và `AZURE_SPEECH_REGION` trong `.env` của bản BTL. Khởi động lại AI bằng `docker compose up -d ai-assessment`. Tệp cấu hình được Git bỏ qua. Bản mới cài chưa có khóa dùng `ASSESSMENT_MODE=fixture` để thử quy trình và hiển thị kết quả mô phỏng.
@@ -47,7 +47,7 @@ Phạm vi repo này là các luồng để nghiệm thu bài tập lớn. Backen
 
 Chạy `node import-learning-catalog.mjs` rồi build lại Content để làm mới bản sao bài học và từ vựng từ API gốc. Khi nâng cấp bản BTL đã chạy kiểm thử PK, chạy `node hide-test-pk-ranks.mjs` một lần sau khi cập nhật container Game để loại các trận kiểm thử cũ khỏi thứ hạng. Các trận này vẫn còn trong lịch sử.
 
-Ngân hàng trên `/admin/content` có tùy chọn **Dùng cho PK**. Realtime Game rút 5 câu cùng cấp HSK đã bật cờ này từ Content lúc ghép trận và lưu bản câu hỏi của trận. Bản dữ liệu local gồm 45 câu trắc nghiệm chữ từ các bài luyện công khai của TriceHSK gốc ở HSK 1–3. Chạy `node import-pk-questions.mjs` và build lại Content để cập nhật bộ nhập.
+Ngân hàng trên `/admin/content` có tùy chọn **Dùng cho PK**. Realtime Game rút 10 câu cùng cấp HSK đã bật cờ này từ Content lúc ghép trận và lưu bản câu hỏi của trận. Bản dữ liệu local gồm 45 câu trắc nghiệm chữ từ các bài luyện công khai của TriceHSK gốc ở HSK 1–3. Chạy `node import-pk-questions.mjs` và build lại Content để cập nhật bộ nhập.
 
 ## Bộ minh chứng đã lưu
 

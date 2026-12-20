@@ -215,6 +215,7 @@ services:
       DB_USER: game_owner
       DB_PASSWORD: ${GAME_DB_PASSWORD:?Run setup first}
       REDIS_URL: redis://redis:6379
+      LEARNING_SERVICE_URL: http://learning-progress:3000
     volumes:
       - ./keys/public.pem:/run/keys/public.pem:ro
     depends_on:

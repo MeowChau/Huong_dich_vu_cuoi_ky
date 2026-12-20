@@ -4,6 +4,7 @@ import { ArrowLeft, Clock3, ShieldCheck, Swords, Users } from "lucide-react";
 import { requireApiUser } from "@/lib/api/server";
 import { backendUrl, btlEnabled } from "@/lib/api/config";
 import type { SearchParams } from "@/lib/catalog-query";
+import { getBtlStudyProfile } from "@/lib/api/btl";
 import { validHskLevel } from "@/lib/hsk";
 import { PageHeading } from "@/components/ui/catalog";
 import { HskBadge } from "@/components/ui/catalog-badge";
@@ -13,7 +14,7 @@ export const metadata = { title: "Ghép trận PK" };
 
 export default async function PkMatchPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const user = await requireApiUser();
-  const level = validHskLevel(user.currentHskLevel);
+  const level = validHskLevel(btlEnabled ? (await getBtlStudyProfile()).currentHskLevel : user.currentHskLevel);
   if (level === null) redirect("/games");
   const params = await searchParams;
   if (params.hskLevel !== undefined && params.hskLevel !== String(level)) {

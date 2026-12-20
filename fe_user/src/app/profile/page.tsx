@@ -1,7 +1,6 @@
-import { cookies } from "next/headers";
-import { ACCESS_COOKIE, btlEnabled } from "@/lib/api/config";
+import { btlEnabled } from "@/lib/api/config";
 import { BtlProgress } from "@/components/learning/btl-progress";
-import { gateway } from "@/lib/api/btl";
+import { getBtlStudyProfile } from "@/lib/api/btl";
 import { requireApiUser } from "@/lib/api/server";
 import { profileDetail } from "@/lib/api/learning";
 import { AvatarUploader } from "./avatar-uploader";
@@ -13,9 +12,8 @@ import { userDisplayName } from "@/lib/user-display";
 export default async function ProfilePage() {
   const user = await requireApiUser();
   if (btlEnabled) {
-    const token = (await cookies()).get(ACCESS_COOKIE)?.value;
-    const summary = await gateway<{currentHskLevel:number;targetHskLevel:number;spiritStoneBalance:number;studyDays:number;checkedInToday:boolean}>("/learning/v1/profiles/me", { token });
-    return <section className="hsk-panel max-w-3xl space-y-5">
+    const summary = await getBtlStudyProfile();
+    return <section className="hsk-panel mx-auto w-full max-w-3xl space-y-5">
       <h1 className="hsk-section-title">Hồ sơ học viên</h1>
       <dl className="grid gap-4 sm:grid-cols-2">
         <div><dt className="text-sm text-slate">Học viên</dt><dd className="font-semibold text-ink">{userDisplayName(user)}</dd></div>

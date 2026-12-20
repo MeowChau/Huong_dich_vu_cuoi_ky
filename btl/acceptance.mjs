@@ -115,21 +115,30 @@ async function runMatch(label,{beforeFinish=async()=>{},onFinished=async()=>{}}=
   const endpoint='/game/v1/matches/'+id;
   for (const player of players) await api('Sẵn sàng',endpoint+'/ready',{method:'POST',token:player.accessToken,body:{},record:false});
   const get=()=>api('Đọc trạng thái trận',endpoint,{token:players[0].accessToken,record:false});
-  let known=-1;
-  while(known<4) {
+  const {questionCount}=await get();
+  assert.equal(questionCount,10);
+  const questionIds=new Set();
+  const turnsByPlayer=new Map();
+  let previousPlayer;
+  for (let turn=0;turn<questionCount;turn++) {
     const match=await until(async()=>{
       const row=await get();
-      return row.stage==='question' && row.turnIndex>known && row;
+      return row.stage==='question' && row.turnIndex===turn && row;
     },15000);
-    known=match.turnIndex;
-    if(known===4) await beforeFinish();
+    assert.notEqual(match.activeUserId,previousPlayer);
+    previousPlayer=match.activeUserId;
+    turnsByPlayer.set(previousPlayer,(turnsByPlayer.get(previousPlayer) ?? 0)+1);
+    assert(!questionIds.has(match.question.id));
+    questionIds.add(match.question.id);
+    if(turn===questionCount-1) await beforeFinish();
     const active=players.find(player=>player.user.id===match.activeUserId);
     const other=players.find(player=>player.user.id!==match.activeUserId);
     const input={questionId:match.question.id,optionId:match.question.options[0].id};
-    if(known===0) await api('Sai người trả lời',endpoint+'/answers',{method:'POST',status:409,token:other.accessToken,body:input});
+    if(turn===0) await api('Sai người trả lời',endpoint+'/answers',{method:'POST',status:409,token:other.accessToken,body:input});
     await api('Nộp đáp án',endpoint+'/answers',{method:'POST',status:201,token:active.accessToken,body:input,record:false});
-    if(known===0) await api('Từ chối đáp án lặp',endpoint+'/answers',{method:'POST',status:409,token:active.accessToken,body:input});
+    if(turn===0) await api('Từ chối đáp án lặp',endpoint+'/answers',{method:'POST',status:409,token:active.accessToken,body:input});
   }
+  assert.deepEqual([...turnsByPlayer.values()],[5,5]);
   const first=await until(async()=>{const row=await get();return row.stage==='finished' && row;},12000);
   const recoveryStart=await onFinished(first);
   const final=await until(async()=>{

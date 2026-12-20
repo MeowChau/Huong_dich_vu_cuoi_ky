@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { connect, transaction } from '../common/db.mjs';
+import { PK_QUESTION_COUNT } from '../common/pk-rules.mjs';
 import { start, text, hsk, identifier, viewer, internal, fail } from '../common/runtime.mjs';
 
 import {catalogRoutes,seedCatalog} from './catalog.mjs';
@@ -68,8 +69,12 @@ await start('content',db,route => {
   });
   route('get','/internal/v1/question-batches',async req => {
     internal(req);
-    const {rows}=await db.query('SELECT id,hsk,prompt,options,answer FROM questions WHERE hsk=$1 AND is_game_question AND NOT archived ORDER BY random() LIMIT 5',[hsk(req.query.hskLevel)]);
-    if (rows.length<5) fail(409,'QUESTION_POOL_INSUFFICIENT','Ngân hàng cần ít nhất 5 câu được bật cho PK ở cấp HSK này.');
+    const {rows}=await db.query('SELECT id,hsk,prompt,options,answer FROM questions WHERE hsk=$1 AND is_game_question AND NOT archived ORDER BY random() LIMIT $2',
+      [hsk(req.query.hskLevel),PK_QUESTION_COUNT]);
+    if (rows.length<PK_QUESTION_COUNT) {
+      fail(409,'QUESTION_POOL_INSUFFICIENT',
+        'Ngân hàng cần ít nhất '+PK_QUESTION_COUNT+' câu được bật cho PK ở cấp HSK này.');
+    }
     return {data:{questions:rows}};
   });
   route('get','/internal/v1/vocabulary/:id',async req => {

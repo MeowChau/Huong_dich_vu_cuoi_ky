@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getApiUser } from "@/lib/api/server";
 import { ACCESS_COOKIE, apiRole, btlEnabled } from "@/lib/api/config";
-import { isSameBtlOrigin } from "@/lib/api/btl";
+import { getBtlStudyProfile, isSameBtlOrigin } from "@/lib/api/btl";
+import { ApiError } from "@/lib/api/client";
 import { pkEventStream, sendPkCommand } from "@/lib/api/pk-bridge";
 import { validHskLevel } from "@/lib/hsk";
 import { parsePkCommand, validPkRoom } from "@/types/pk";
@@ -15,7 +16,18 @@ async function identity(request: NextRequest): Promise<{ token: string; currentL
     const token = request.cookies.get(ACCESS_COOKIE)?.value;
     if (!user || !token || apiRole(user) !== "student") return { response: NextResponse.json({ message: "Vui lòng đăng nhập tài khoản học viên." }, { status: 401 }) };
     return { token, currentLevel: validHskLevel(user.currentHskLevel) };
-  } catch { return { response: NextResponse.json({ message: "Chưa kết nối được hệ thống HSK. Vui lòng thử lại." }, { status: 503 }) }; }
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 504) return { response: pkErrorResponse(error) };
+    return { response: pkErrorResponse(new ApiError("Chưa kết nối được hệ thống HSK. Vui lòng thử lại.", 503)) };
+  }
+}
+
+function pkErrorResponse(error: ApiError) {
+  return NextResponse.json({
+    message: error.message,
+    ...(error.code ? { code: error.code } : {}),
+    ...(error.status === 503 || error.status === 504 ? { retryable: true } : {}),
+  }, { status: error.status, headers: { "Cache-Control": "no-store" } });
 }
 function profileLevelError(level: number, currentLevel: number | null) {
   if (currentLevel === null) return NextResponse.json({ message: "Vui lòng cập nhật mức HSK hiện tại trong hồ sơ trước khi ghép trận." }, { status: 422 });
@@ -32,11 +44,17 @@ export async function GET(request: NextRequest) {
   const token = session.token;
   const level = Number(request.nextUrl.searchParams.get("hskLevel"));
   if (!Number.isInteger(level) || level < 1 || level > 9) return NextResponse.json({ message: "Cấp độ PK không hợp lệ." }, { status: 422 });
-  const levelError = profileLevelError(level, session.currentLevel);
-  if (levelError) return levelError;
+  const roomId = validPkRoom(request.nextUrl.searchParams.get("roomId"));
   try {
-    return new Response(pkEventStream(token, level, request.signal, validPkRoom(request.nextUrl.searchParams.get("roomId"))), { headers: { "Content-Type": "text/event-stream", "Cache-Control": "no-store", "Connection": "keep-alive", "X-Accel-Buffering": "no" } });
-  } catch { return NextResponse.json({ message: "Phòng PK chưa sẵn sàng. Vui lòng thử lại." }, { status: 503 }); }
+    if (!btlEnabled || !roomId) {
+      const currentLevel = btlEnabled ? validHskLevel((await getBtlStudyProfile(token)).currentHskLevel) : session.currentLevel;
+      const levelError = profileLevelError(level, currentLevel);
+      if (levelError) return levelError;
+    }
+    return new Response(await pkEventStream(token, level, request.signal, roomId), { headers: { "Content-Type": "text/event-stream", "Cache-Control": "no-store", "Connection": "keep-alive", "X-Accel-Buffering": "no" } });
+  } catch (cause) {
+    return pkErrorResponse(cause instanceof ApiError ? cause : new ApiError("Phòng PK chưa sẵn sàng. Vui lòng thử lại.", 503));
+  }
 }
 export async function POST(request: NextRequest) {
   if (!validOrigin(request)) return NextResponse.json({ message: "Nguồn yêu cầu không hợp lệ." }, { status: 403 });
@@ -44,14 +62,24 @@ export async function POST(request: NextRequest) {
   if ("response" in session) return session.response;
   const token = session.token;
   if (Number(request.headers.get("content-length")) > 2048) return NextResponse.json({ message: "Dữ liệu quá lớn." }, { status: 413 });
+  let command: ReturnType<typeof parsePkCommand>;
   try {
-    const command = parsePkCommand(await request.json());
-    // A profile change must not prevent leaving an already active room or queue.
-    if (command.event !== "cancel_match") {
-      const levelError = profileLevelError(command.hskLevel, session.currentLevel);
+    command = parsePkCommand(await request.json());
+  } catch (cause) {
+    return pkErrorResponse(new ApiError(cause instanceof SyntaxError ? "Dữ liệu PK chưa đúng định dạng JSON."
+      : cause instanceof Error ? cause.message : "Dữ liệu PK chưa hợp lệ.", 422));
+  }
+  try {
+    // BTL validates new matchmaking against the study profile. Existing rooms
+    // keep their saved level and enforce membership in Realtime Game.
+    if (btlEnabled ? command.event === "find_match" && !command.roomId : command.event !== "cancel_match") {
+      const currentLevel = btlEnabled ? validHskLevel((await getBtlStudyProfile(token)).currentHskLevel) : session.currentLevel;
+      const levelError = profileLevelError(command.hskLevel, currentLevel);
       if (levelError) return levelError;
     }
     const result = await sendPkCommand(token, command);
-    return NextResponse.json(result, { status: result.ok ? 200 : 422, headers: { "Cache-Control": "no-store" } });
-  } catch (cause) { return NextResponse.json({ message: cause instanceof Error ? cause.message : "Chưa gửi được thao tác PK." }, { status: 422 }); }
+    return NextResponse.json(result, { headers: { "Cache-Control": "no-store" } });
+  } catch (cause) {
+    return pkErrorResponse(cause instanceof ApiError ? cause : new ApiError("Phòng PK chưa sẵn sàng. Vui lòng thử lại.", 503));
+  }
 }

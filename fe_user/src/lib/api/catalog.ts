@@ -123,6 +123,7 @@ async function publicCatalog<T>(path: "vocabulary?limit=1" | "practice-sets?limi
   });
   const body:unknown = await response.json().catch(()=>null);
   if(!response.ok) throw new ApiError(errorMessage(body,response.status),response.status);
+  if(body===null) throw new ApiError("Kho học liệu trả dữ liệu không hợp lệ.",502);
   return body as T;
 }
 export async function getCatalogOverview() {
