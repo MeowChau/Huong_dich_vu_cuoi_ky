@@ -6,8 +6,11 @@ import {
 } from '@nestjs/common';
 
 export class SpeechConfigurationError extends ServiceUnavailableException {
-  constructor() {
+  readonly providerStatus?: 401 | 403;
+
+  constructor(providerStatus?: 401 | 403) {
     super('Cấu hình Azure Speech chưa hợp lệ hoặc chưa được cấp quyền.');
+    this.providerStatus = providerStatus;
   }
 }
 
@@ -228,7 +231,9 @@ export async function assessAzurePronunciation(
   key: string,
   region: string,
 ): Promise<PronunciationAssessment> {
-  if (!key.trim() || !/^[a-z0-9]+$/.test(region)) throw new SpeechConfigurationError();
+  const speechKey = key.trim();
+  const speechRegion = region.trim();
+  if (!speechKey || !/^[a-z][a-z0-9]{1,63}$/.test(speechRegion)) throw new SpeechConfigurationError();
   validateRecording(audio);
   const parameters = Buffer.from(
     JSON.stringify({
@@ -243,13 +248,13 @@ export async function assessAzurePronunciation(
     }),
     'utf8',
   ).toString('base64');
-  const url = `https://${region}.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1?language=zh-CN&format=detailed`;
+  const url = `https://${speechRegion}.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1?language=zh-CN&format=detailed`;
   let response: Response;
   try {
     response = await fetch(url, {
       method: 'POST',
       headers: {
-        'Ocp-Apim-Subscription-Key': key,
+        'Ocp-Apim-Subscription-Key': speechKey,
         'Content-Type': 'audio/wav; codecs=audio/pcm; samplerate=16000',
         Accept: 'application/json',
         'Pronunciation-Assessment': parameters,
@@ -270,7 +275,7 @@ export async function assessAzurePronunciation(
     throw new BadGatewayException('Không kết nối được Azure Speech.');
   }
   if (response.status === 401 || response.status === 403) {
-    throw new SpeechConfigurationError();
+    throw new SpeechConfigurationError(response.status);
   }
   if (response.status === 429) {
     throw new ServiceUnavailableException(

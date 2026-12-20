@@ -162,6 +162,12 @@ async function pronounce(request: NextRequest, token: string) {
     }
     if (attempt.status === "FAILED") {
       if (attempt.result?.code === "SPEECH_CONFIGURATION_ERROR") {
+        if (attempt.result.providerStatus === 401) {
+          throw new ApiError("Azure Speech chưa được xác thực (401). Kiểm tra khóa và vùng Speech của bản BTL.", 503);
+        }
+        if (attempt.result.providerStatus === 403) {
+          throw new ApiError("Azure Speech từ chối quyền truy cập (403). Kiểm tra quyền và cấu hình mạng của tài nguyên Speech.", 503);
+        }
         throw new ApiError("Azure Speech chưa được xác thực. Cần cập nhật cấu hình chấm phát âm.", 503);
       }
       if (attempt.result?.code === "INVALID_AUDIO") {

@@ -1,0 +1,25 @@
+{
+  "testedAt": "2026-12-20T13:34:46.591Z",
+  "environment": "Docker Compose local, Chrome",
+  "sample": "Giọng tổng hợp tiếng Trung dùng để kiểm thử",
+  "promptCount": 36,
+  "levels": [
+    1,
+    2,
+    3
+  ],
+  "checks": [
+    {
+      "case": "Từ chối văn bản không khớp câu đã chọn",
+      "status": 422
+    },
+    {
+      "case": "Chấm bản ghi qua Azure và kiểm tra kết quả trong lịch sử",
+      "status": 200,
+      "provider": "azure-speech",
+      "score": 63.4,
+      "recognizedText": "不客气，不客气。",
+      "words": 2
+    }
+  ]
+}

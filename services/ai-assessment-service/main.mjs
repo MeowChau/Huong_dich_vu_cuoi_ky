@@ -50,7 +50,7 @@ async function worker() {
     await transaction(db,async c=>{
       if (!problem) return finish(c,job,'COMPLETED',result,'AssessmentCompleted');
       if (problem instanceof SpeechConfigurationError) {
-        return finish(c,job,'FAILED',{code:'SPEECH_CONFIGURATION_ERROR'},'AssessmentFailed');
+        return finish(c,job,'FAILED',{code:'SPEECH_CONFIGURATION_ERROR',providerStatus:problem.providerStatus},'AssessmentFailed');
       }
       const status=problem.status ?? problem.getStatus?.() ?? 500;
       const transitory=status===429 || status>=500;
