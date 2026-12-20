@@ -16,7 +16,7 @@ export const metadata = { title: "Từ vựng tiếng Trung" };
 
 export default async function VocabularyPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const params = await searchParams;
-  if (btlEnabled) return <BtlVocabulary view={params.view === "cards" ? "cards" : "list"} topic={typeof params.topic === "string" ? params.topic : undefined} />;
+  if (btlEnabled) return <BtlVocabulary query={{ ...parseCatalogQuery(params), view: params.view === "cards" ? "cards" : "list" }} />;
   const query: CatalogQuery = { ...parseCatalogQuery(params), view: params.view === "list" ? "list" : "cards" };
   const [allTopics, user] = await Promise.all([getTopics(query.hskLevel), getApiUser()]);
   const topics = prioritizeCatalog(sortTopics(getVocabularyTopics(allTopics)), user?.currentHskLevel);

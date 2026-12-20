@@ -18,7 +18,7 @@ export function PageHeading({ title, description, children }: { title: string; d
   );
 }
 export { HskBadge } from "./catalog-badge";
-export function CatalogFilters({ path, query, topics = [], skills = false, topicFilter = true, resetHref = path, onSubmit, searchLabel = "Tìm kiếm", searchPlaceholder = "Tên, chữ Hán hoặc pinyin…" }: { path: string; query: CatalogQuery; topics?: HskTopic[]; skills?: boolean; topicFilter?: boolean; resetHref?: string; onSubmit?: React.FormEventHandler<HTMLFormElement>; searchLabel?: string; searchPlaceholder?: string }) {
+export function CatalogFilters({ path, query, topics = [], skills = false, topicFilter = true, resetHref = path, onSubmit, searchLabel = "Tìm kiếm", searchPlaceholder = "Tên, chữ Hán hoặc pinyin…" }: { path: string; query: CatalogQuery; topics?: Pick<HskTopic, "topicKey" | "titleVi" | "titleCn">[]; skills?: boolean; topicFilter?: boolean; resetHref?: string; onSubmit?: React.FormEventHandler<HTMLFormElement>; searchLabel?: string; searchPlaceholder?: string }) {
   return <NavigationForm action={path} onSubmit={onSubmit} className="hsk-panel flex flex-wrap items-end gap-3">
     {query.view && <input type="hidden" name="view" value={query.view} />}
     <label className="flex min-w-36 flex-1 flex-col gap-2 text-sm font-medium text-ink">{searchLabel}<input name="search" defaultValue={query.search} className="hsk-input" placeholder={searchPlaceholder} maxLength={500} /></label>

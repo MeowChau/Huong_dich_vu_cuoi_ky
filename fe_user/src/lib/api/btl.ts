@@ -4,7 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { setTimeout as wait } from "node:timers/promises";
 import { ACCESS_COOKIE, btlEnabled } from "./config";
 import { ApiError } from "./client";
-import type { HskUser, PageData, PkHistory } from "./types";
+import type { HskTopic, HskUser, PageData, PkHistory } from "./types";
 import { GOOGLE_NONCE_COOKIE, googleClientId, matchesGoogleNonce } from "@/lib/auth/google";
 import { historyReview, type BtlExamReview } from "./btl-exams";
 
@@ -75,7 +75,12 @@ type HistoryMatch = {
   scores: { userId: string; score: number; correctCount?: number; totalQuestions?: number }[];
   rewards: { userId: string; spiritStonesAwarded: number; status?: string }[];
 };
-export type BtlWord = { id: string; hanzi: string; pinyin: string; meaning: string; hsk: number };
+export type BtlWord = { id: string; hanzi: string; pinyin: string; meaning: string; hsk: number; topic_id: string | null };
+export type BtlTopic = Pick<HskTopic, "id" | "titleVi" | "titleCn" | "topicKey" | "pinyin" | "hskLevel" | "vocabularyCount" | "totalSets">;
+
+export async function getBtlCatalogTopics() {
+  return (await gateway<{ items: BtlTopic[] }>("/content/v1/topics")).items;
+}
 
 export async function btlServerData<T>(requestPath: string): Promise<T> {
   const jar = await cookies();

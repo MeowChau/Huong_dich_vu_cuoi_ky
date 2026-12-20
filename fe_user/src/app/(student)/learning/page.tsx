@@ -9,8 +9,8 @@ import { CatalogFilters, CatalogPagination, DataEmpty, HskBadge, PageHeading } f
 import { filterTopics, getTextbookTopics, getVocabularyTopics, paginateTopics, sortTopics, vocabularyForLesson } from "@/lib/topic-catalog";
 export const metadata = { title: "Chủ đề bài học" };
 export default async function LearningPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
-  if (btlEnabled) return <BtlTopics />;
   const query = parseCatalogQuery(await searchParams);
+  if (btlEnabled) return <BtlTopics query={query} />;
   const [topics, user] = await Promise.all([getTopics(query.hskLevel), getApiUser()]);
   const page = paginateTopics(filterTopics(prioritizeCatalog(sortTopics(getTextbookTopics(topics)), user?.currentHskLevel), query.search), query.page, query.limit);
   const vocabularyTopics = getVocabularyTopics(topics);

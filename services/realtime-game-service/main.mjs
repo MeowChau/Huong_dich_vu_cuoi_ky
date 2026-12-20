@@ -6,7 +6,9 @@ import {broker} from '../common/broker.mjs';
 import {call, env, fail, hsk, identifier, start, viewer} from '../common/runtime.mjs';
 import {scoreAnswer,baseReward,winner} from './scoring.mjs';
 
-const db=await connect(new URL('./schema.sql',import.meta.url));
+const db=await connect(new URL('./schema.sql',import.meta.url),[
+  ['002-leaderboard',new URL('./leaderboard.sql',import.meta.url)],
+]);
 const redis=new Redis(env('REDIS_URL'),{connectTimeout:1500,commandTimeout:1200,maxRetriesPerRequest:1,enableOfflineQueue:false});
 redis.on('error',error=>console.error('game redis',error.message));
 const TURN_MS=10000;
@@ -51,6 +53,9 @@ async function findMatch(user,requestedLevel) {
   try { await redis.ping(); } catch { fail(503,'MATCHMAKING_UNAVAILABLE','Hàng đợi ghép trận chưa sẵn sàng'); }
   const result=await transaction(db,async c=>{
     await c.query("SELECT pg_advisory_xact_lock(hashtext('ticket:'||$1::text))",[user.id]);
+    if (user.testAccount) {
+      await c.query('INSERT INTO leaderboard_test_players(user_id) VALUES($1) ON CONFLICT DO NOTHING',[user.id]);
+    }
     const {rows:[current]}=await c.query("SELECT id FROM matches WHERE users @> ARRAY[$1::uuid] AND stage IN('waiting','question','reveal')",[user.id]);
     if (current) fail(409,'MATCH_ALREADY_STARTED','Học viên đã ở trong một trận');
     await c.query("UPDATE tickets SET status='EXPIRED' WHERE user_id=$1 AND status='WAITING' AND created_at<now()-interval '45 seconds'",[user.id]);
@@ -246,7 +251,7 @@ await start('game',db,route=>{
   route('get','/v1/leaderboard',async req=>{
     viewer(req);
     const {rows}=await db.query(
-      "WITH history AS (SELECT m.state,m.updated_at,u.user_id FROM matches m CROSS JOIN LATERAL unnest(m.users) u(user_id) WHERE stage='finished') "+
+      "WITH history AS (SELECT m.state,m.updated_at,u.user_id FROM matches m CROSS JOIN LATERAL unnest(m.users) u(user_id) WHERE m.stage='finished' AND NOT EXISTS (SELECT 1 FROM leaderboard_test_players t WHERE t.user_id=ANY(m.users))) "+
       "SELECT user_id AS \"userId\",coalesce((array_agg(state->'names'->>user_id::text ORDER BY updated_at DESC) FILTER (WHERE state->'names'->>user_id::text IS NOT NULL))[1],'Học viên') AS name,"+
       "count(*)::int AS matches,count(*) FILTER (WHERE state->>'winnerId'=user_id::text)::int AS wins,"+
       "count(*) FILTER (WHERE state->>'winnerId' IS NULL)::int AS draws, sum(coalesce((state->'scores'->>user_id::text)::int,0))::int AS score "+

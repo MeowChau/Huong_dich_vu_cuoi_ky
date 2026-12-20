@@ -4,6 +4,7 @@ import jwt from 'jsonwebtoken';
 import { connect, transaction, emit } from '../common/db.mjs';
 import { broker } from '../common/broker.mjs';
 import { env, fail, viewer, start, identifier, text } from '../common/runtime.mjs';
+import { isTestAccount } from '../common/test-account.mjs';
 
 import {accountRoutes} from './account.mjs';
 
@@ -51,7 +52,8 @@ if (process.env.DEMO_SEED === 'true') {
 async function createSession(row) {
   const sid = randomUUID();
   await db.query("INSERT INTO sessions VALUES($1,$2,now()+interval '30 minutes')",[sid,row.id]);
-  const accessToken = jwt.sign({sid,role:row.role,level:row.level,name:row.first_name},key,{
+  const testAccount=process.env.DEMO_SEED==='true' && isTestAccount(row.email);
+  const accessToken = jwt.sign({sid,role:row.role,level:row.level,name:row.first_name,testAccount},key,{
     subject:row.id,algorithm:'RS256',expiresIn:'30m',issuer:'tricehsk-identity',audience:'tricehsk-web'
   });
   return {sessionId:sid,accessToken,user:publicUser(row)};

@@ -60,7 +60,7 @@ export function viewer(req, role) {
     });
     if (typeof claims.sub !== 'string' || !claims.sid) throw new Error('Invalid claims');
     if (role && claims.role !== role) fail(403, 'FORBIDDEN', 'Không đủ quyền');
-    return { id: claims.sub, role: claims.role, level: claims.level, session: claims.sid, name: typeof claims.name === "string" ? claims.name : undefined };
+    return { id: claims.sub, role: claims.role, level: claims.level, session: claims.sid, testAccount: claims.testAccount === true, name: typeof claims.name === "string" ? claims.name : undefined };
   } catch (error) {
     if (error instanceof ApiError) throw error;
     fail(401, 'UNAUTHENTICATED', 'Phiên đăng nhập không hợp lệ');

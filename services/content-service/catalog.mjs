@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { listTopics } from './learning-catalog.mjs';
 import { fail, hsk, identifier, internal, text, viewer } from '../common/runtime.mjs';
 
 const examView = row => ({
@@ -37,7 +38,7 @@ export function catalogRoutes(route, db) {
     if (questions.some(question=>!question)) fail(409,'EXAM_CONTENT_UNAVAILABLE','Đề thiếu câu hỏi');
     return {...examView(row),questions};
   }
-  route('get','/v1/topics',async () => ({data:{items:(await db.query('SELECT id,name FROM topics ORDER BY name')).rows}}));
+  route('get','/v1/topics',async () => ({data:{items:await listTopics(db)}}));
   route('post','/v1/topics',async req => {
     viewer(req,'admin');
     const {rows:[row]} = await db.query('INSERT INTO topics(name) VALUES($1) ON CONFLICT DO NOTHING RETURNING id,name',[text(req.body?.name,'tên chủ đề',100)]);

@@ -4,10 +4,12 @@ import { start, text, hsk, identifier, viewer, internal, fail } from '../common/
 
 import {catalogRoutes,seedCatalog} from './catalog.mjs';
 import {seedSpeakingPrompts,speakingPromptRoutes} from './speaking-prompts.mjs';
+import {importLearningCatalog,listVocabulary} from './learning-catalog.mjs';
 
 const db = await connect(new URL('./schema.sql',import.meta.url),[
   ['002-catalog',new URL('./catalog.sql',import.meta.url)],
   ['003-speaking-prompts',new URL('./speaking-prompts.sql',import.meta.url)],
+  ['004-learning-catalog',new URL('./learning-catalog.sql',import.meta.url)],
 ]);
 if (process.env.DEMO_SEED === 'true') {
   const lexicon = [
@@ -27,17 +29,13 @@ if (process.env.DEMO_SEED === 'true') {
   });
   await seedCatalog(db);
   await seedSpeakingPrompts(db);
+  await importLearningCatalog(db);
 }
 
 await start('content',db,route => {
   catalogRoutes(route,db);
   speakingPromptRoutes(route,db);
-  route('get','/v1/vocabulary',async req => {
-    const level = req.query.hskLevel === undefined ? null : hsk(req.query.hskLevel);
-    const topic=req.query.topicId ? identifier(req.query.topicId,'chủ đề') : null;
-    const {rows} = await db.query('SELECT * FROM vocabulary WHERE ($1::int IS NULL OR hsk=$1) AND ($2::uuid IS NULL OR topic_id=$2) ORDER BY hanzi LIMIT 100',[level,topic]);
-    return {data:{items:rows}};
-  });
+  route('get','/v1/vocabulary',async req => ({data:await listVocabulary(db,req.query)}));
   route('post','/v1/vocabulary',async req => {
     viewer(req,'admin');
     const body=req.body ?? {};

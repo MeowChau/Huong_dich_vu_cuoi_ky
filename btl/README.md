@@ -36,14 +36,16 @@ Phạm vi repo này là các luồng để nghiệm thu bài tập lớn. Backen
 
 | Màn hình | Demo |
 | --- | --- |
-| Chủ đề và từ vựng | Mở `/learning`, chọn chủ đề để lọc từ, rồi lưu trạng thái ôn tập. |
+| Chủ đề và từ vựng | Học liệu từ API công khai TriceHSK gốc, lưu trong Content. Mở `/learning`, chọn chủ đề để lọc từ, rồi lưu trạng thái ôn tập. |
 | Đề thi và lịch sử | Vào `/exams`, xem đề, làm bài, tải lại trang để tiếp tục, nộp và xem từng đáp án. Mục `/history` giữ các lượt đã nộp. Hai đề mẫu miễn phí dùng câu trắc nghiệm HSK 1. Content giữ đề và đáp án. Learning lưu lượt làm, đếm thời hạn ở máy chủ và chấm từ bản câu hỏi đã chụp khi bắt đầu. |
 | Hồ sơ và điểm danh | Mục `/profile` cho đổi mục tiêu HSK, điểm danh một lần mỗi ngày và xem số ngày đã điểm danh. |
-| Xếp hạng và lịch sử phát âm | Mục `/leaderboard` sắp theo tổng điểm PK. Mục `/practice/speaking/history` hiển thị tác vụ phát âm và kết quả, có nhãn khi dùng dữ liệu mô phỏng. |
+| Xếp hạng và lịch sử phát âm | Mục `/leaderboard` xếp các trận PK hoàn thành trên bản BTL theo số trận thắng rồi tổng điểm. Mục `/practice/speaking/history` hiển thị tác vụ phát âm và kết quả, có nhãn khi dùng dữ liệu mô phỏng. |
 | Quản lý học liệu | Đăng nhập bằng `admin@demo.test` với `DEMO_PASSWORD` để mở `/admin/content`. Thử thêm chủ đề, thêm hoặc sửa từ, thêm câu hỏi và xuất bản đề. |
 | Quên mật khẩu | Mở `/forgot-password`, lấy thư trong MailDev ở `http://127.0.0.1:18025` rồi đặt lại qua liên kết dùng một lần. |
 
 Để thử đăng nhập Google, đặt cùng `GOOGLE_CLIENT_ID` cho Web và Identity thông qua `.env` trong thư mục này và chạy lại Compose. Google Cloud cần cấu hình origin của máy demo. MailDev là hộp thư local. Nếu đổi cổng Gateway, đặt thêm `BTL_PUBLIC_URL` để liên kết đặt lại trỏ đúng cổng. Trang kỹ thuật ở `/btl-demo/`.
+
+Chạy `node import-learning-catalog.mjs` rồi build lại Content để làm mới bản sao bài học và từ vựng từ API gốc. Khi nâng cấp bản BTL đã chạy kiểm thử PK, chạy `node hide-test-pk-ranks.mjs` một lần sau khi cập nhật container Game để loại các trận kiểm thử cũ khỏi thứ hạng. Các trận này vẫn còn trong lịch sử.
 
 ## Bộ minh chứng đã lưu
 
