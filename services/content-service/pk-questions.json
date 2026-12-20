@@ -1,0 +1,1130 @@
+{
+  "source": "https://api.tricehsk.id.vn/api/v1",
+  "items": [
+    {
+      "sourceId": 1700,
+      "sourceSetId": 101,
+      "hskLevel": 1,
+      "prompt": "Chọn nghĩa đúng của từ: 一",
+      "options": [
+        {
+          "id": "A",
+          "text": "sớm"
+        },
+        {
+          "id": "B",
+          "text": "bệnh viện"
+        },
+        {
+          "id": "C",
+          "text": "một"
+        },
+        {
+          "id": "D",
+          "text": "bạn gái"
+        }
+      ],
+      "answer": "C"
+    },
+    {
+      "sourceId": 1620,
+      "sourceSetId": 97,
+      "hskLevel": 1,
+      "prompt": "Chọn nghĩa đúng của từ: 外边",
+      "options": [
+        {
+          "id": "A",
+          "text": "Trung Quốc"
+        },
+        {
+          "id": "B",
+          "text": "phút; điểm"
+        },
+        {
+          "id": "C",
+          "text": "bên ngoài"
+        },
+        {
+          "id": "D",
+          "text": "nó (vật)"
+        }
+      ],
+      "answer": "C"
+    },
+    {
+      "sourceId": 1624,
+      "sourceSetId": 97,
+      "hskLevel": 1,
+      "prompt": "Chọn nghĩa đúng của từ: 不客气",
+      "options": [
+        {
+          "id": "A",
+          "text": "không có gì"
+        },
+        {
+          "id": "B",
+          "text": "chúng nó (vật)"
+        },
+        {
+          "id": "C",
+          "text": "cho"
+        },
+        {
+          "id": "D",
+          "text": "mẹ"
+        }
+      ],
+      "answer": "A"
+    },
+    {
+      "sourceId": 1628,
+      "sourceSetId": 97,
+      "hskLevel": 1,
+      "prompt": "Chọn nghĩa đúng của từ: 好玩儿",
+      "options": [
+        {
+          "id": "A",
+          "text": "trường học"
+        },
+        {
+          "id": "B",
+          "text": "không; chưa"
+        },
+        {
+          "id": "C",
+          "text": "bảy"
+        },
+        {
+          "id": "D",
+          "text": "vui; thú vị"
+        }
+      ],
+      "answer": "D"
+    },
+    {
+      "sourceId": 1632,
+      "sourceSetId": 97,
+      "hskLevel": 1,
+      "prompt": "Chọn nghĩa đúng của từ: 八",
+      "options": [
+        {
+          "id": "A",
+          "text": "mười"
+        },
+        {
+          "id": "B",
+          "text": "tám"
+        },
+        {
+          "id": "C",
+          "text": "hôm nay"
+        },
+        {
+          "id": "D",
+          "text": "siêu thị"
+        }
+      ],
+      "answer": "B"
+    },
+    {
+      "sourceId": 1636,
+      "sourceSetId": 97,
+      "hskLevel": 1,
+      "prompt": "Chọn nghĩa đúng của từ: 百",
+      "options": [
+        {
+          "id": "A",
+          "text": "trăm"
+        },
+        {
+          "id": "B",
+          "text": "trường đại học"
+        },
+        {
+          "id": "C",
+          "text": "học tập"
+        },
+        {
+          "id": "D",
+          "text": "nhìn thấy"
+        }
+      ],
+      "answer": "A"
+    },
+    {
+      "sourceId": 1640,
+      "sourceSetId": 97,
+      "hskLevel": 1,
+      "prompt": "Chọn nghĩa đúng của từ: 超市",
+      "options": [
+        {
+          "id": "A",
+          "text": "quần áo"
+        },
+        {
+          "id": "B",
+          "text": "siêu thị"
+        },
+        {
+          "id": "C",
+          "text": "xin lỗi"
+        },
+        {
+          "id": "D",
+          "text": "làm"
+        }
+      ],
+      "answer": "B"
+    },
+    {
+      "sourceId": 1644,
+      "sourceSetId": 97,
+      "hskLevel": 1,
+      "prompt": "Chọn nghĩa đúng của từ: 点",
+      "options": [
+        {
+          "id": "A",
+          "text": "năm"
+        },
+        {
+          "id": "B",
+          "text": "giờ; chút"
+        },
+        {
+          "id": "C",
+          "text": "a lô"
+        },
+        {
+          "id": "D",
+          "text": "cảm ơn"
+        }
+      ],
+      "answer": "B"
+    },
+    {
+      "sourceId": 1648,
+      "sourceSetId": 97,
+      "hskLevel": 1,
+      "prompt": "Chọn nghĩa đúng của từ: 多",
+      "options": [
+        {
+          "id": "A",
+          "text": "buổi trưa"
+        },
+        {
+          "id": "B",
+          "text": "nhiều"
+        },
+        {
+          "id": "C",
+          "text": "máy bay"
+        },
+        {
+          "id": "D",
+          "text": "nghỉ ngơi"
+        }
+      ],
+      "answer": "B"
+    },
+    {
+      "sourceId": 1652,
+      "sourceSetId": 97,
+      "hskLevel": 1,
+      "prompt": "Chọn nghĩa đúng của từ: 二",
+      "options": [
+        {
+          "id": "A",
+          "text": "là"
+        },
+        {
+          "id": "B",
+          "text": "ban ngày"
+        },
+        {
+          "id": "C",
+          "text": "đứa trẻ; con"
+        },
+        {
+          "id": "D",
+          "text": "hai"
+        }
+      ],
+      "answer": "D"
+    },
+    {
+      "sourceId": 1656,
+      "sourceSetId": 97,
+      "hskLevel": 1,
+      "prompt": "Chọn nghĩa đúng của từ: 九",
+      "options": [
+        {
+          "id": "A",
+          "text": "không (số 0)"
+        },
+        {
+          "id": "B",
+          "text": "chín"
+        },
+        {
+          "id": "C",
+          "text": "chị gái"
+        },
+        {
+          "id": "D",
+          "text": "có thể; được phép"
+        }
+      ],
+      "answer": "B"
+    },
+    {
+      "sourceId": 1660,
+      "sourceSetId": 97,
+      "hskLevel": 1,
+      "prompt": "Chọn nghĩa đúng của từ: 零",
+      "options": [
+        {
+          "id": "A",
+          "text": "bị bệnh"
+        },
+        {
+          "id": "B",
+          "text": "tháng; mặt trăng"
+        },
+        {
+          "id": "C",
+          "text": "lượng từ cho sách"
+        },
+        {
+          "id": "D",
+          "text": "không (số 0)"
+        }
+      ],
+      "answer": "D"
+    },
+    {
+      "sourceId": 1664,
+      "sourceSetId": 97,
+      "hskLevel": 1,
+      "prompt": "Chọn nghĩa đúng của từ: 六",
+      "options": [
+        {
+          "id": "A",
+          "text": "cô ấy"
+        },
+        {
+          "id": "B",
+          "text": "ở; đang"
+        },
+        {
+          "id": "C",
+          "text": "đồng; miếng"
+        },
+        {
+          "id": "D",
+          "text": "sáu"
+        }
+      ],
+      "answer": "D"
+    },
+    {
+      "sourceId": 1668,
+      "sourceSetId": 97,
+      "hskLevel": 1,
+      "prompt": "Chọn nghĩa đúng của từ: 面条儿",
+      "options": [
+        {
+          "id": "A",
+          "text": "bốn"
+        },
+        {
+          "id": "B",
+          "text": "sống; ở"
+        },
+        {
+          "id": "C",
+          "text": "mì sợi"
+        },
+        {
+          "id": "D",
+          "text": "chín"
+        }
+      ],
+      "answer": "C"
+    },
+    {
+      "sourceId": 1672,
+      "sourceSetId": 97,
+      "hskLevel": 1,
+      "prompt": "Chọn nghĩa đúng của từ: 七",
+      "options": [
+        {
+          "id": "A",
+          "text": "trợ từ nghi vấn"
+        },
+        {
+          "id": "B",
+          "text": "bảy"
+        },
+        {
+          "id": "C",
+          "text": "cái nào"
+        },
+        {
+          "id": "D",
+          "text": "trên; lên"
+        }
+      ],
+      "answer": "B"
+    },
+    {
+      "sourceId": 7979,
+      "sourceSetId": 341,
+      "hskLevel": 2,
+      "prompt": "Chọn nghĩa phù hợp của từ: 再",
+      "options": [
+        {
+          "id": "A",
+          "text": "lại; thêm lần nữa"
+        },
+        {
+          "id": "B",
+          "text": "lần"
+        },
+        {
+          "id": "C",
+          "text": "Trung Quốc"
+        },
+        {
+          "id": "D",
+          "text": "đi"
+        }
+      ],
+      "answer": "A"
+    },
+    {
+      "sourceId": 7980,
+      "sourceSetId": 341,
+      "hskLevel": 2,
+      "prompt": "Chọn nghĩa phù hợp của từ: 次",
+      "options": [
+        {
+          "id": "A",
+          "text": "du lịch"
+        },
+        {
+          "id": "B",
+          "text": "lần"
+        },
+        {
+          "id": "C",
+          "text": "đi"
+        },
+        {
+          "id": "D",
+          "text": "trở lại (phía người nói)"
+        }
+      ],
+      "answer": "B"
+    },
+    {
+      "sourceId": 7981,
+      "sourceSetId": 341,
+      "hskLevel": 2,
+      "prompt": "Chọn nghĩa phù hợp của từ: 中国",
+      "options": [
+        {
+          "id": "A",
+          "text": "máy bay"
+        },
+        {
+          "id": "B",
+          "text": "tàu hỏa"
+        },
+        {
+          "id": "C",
+          "text": "Trung Quốc"
+        },
+        {
+          "id": "D",
+          "text": "du lịch"
+        }
+      ],
+      "answer": "C"
+    },
+    {
+      "sourceId": 7982,
+      "sourceSetId": 341,
+      "hskLevel": 2,
+      "prompt": "Chọn nghĩa phù hợp của từ: 去",
+      "options": [
+        {
+          "id": "A",
+          "text": "tàu hỏa"
+        },
+        {
+          "id": "B",
+          "text": "vé máy bay"
+        },
+        {
+          "id": "C",
+          "text": "bạn bè"
+        },
+        {
+          "id": "D",
+          "text": "đi"
+        }
+      ],
+      "answer": "D"
+    },
+    {
+      "sourceId": 7983,
+      "sourceSetId": 341,
+      "hskLevel": 2,
+      "prompt": "Chọn nghĩa phù hợp của từ: 回来",
+      "options": [
+        {
+          "id": "A",
+          "text": "trở lại (phía người nói)"
+        },
+        {
+          "id": "B",
+          "text": "bạn bè"
+        },
+        {
+          "id": "C",
+          "text": "quen biết; nhận ra"
+        },
+        {
+          "id": "D",
+          "text": "thích"
+        }
+      ],
+      "answer": "A"
+    },
+    {
+      "sourceId": 7984,
+      "sourceSetId": 341,
+      "hskLevel": 2,
+      "prompt": "Chọn nghĩa phù hợp của từ: 旅游",
+      "options": [
+        {
+          "id": "A",
+          "text": "Bắc Kinh"
+        },
+        {
+          "id": "B",
+          "text": "du lịch"
+        },
+        {
+          "id": "C",
+          "text": "thích"
+        },
+        {
+          "id": "D",
+          "text": "thành phố"
+        }
+      ],
+      "answer": "B"
+    },
+    {
+      "sourceId": 7985,
+      "sourceSetId": 341,
+      "hskLevel": 2,
+      "prompt": "Chọn nghĩa phù hợp của từ: 飞机",
+      "options": [
+        {
+          "id": "A",
+          "text": "lần"
+        },
+        {
+          "id": "B",
+          "text": "Trung Quốc"
+        },
+        {
+          "id": "C",
+          "text": "máy bay"
+        },
+        {
+          "id": "D",
+          "text": "lại; thêm lần nữa"
+        }
+      ],
+      "answer": "C"
+    },
+    {
+      "sourceId": 7986,
+      "sourceSetId": 341,
+      "hskLevel": 2,
+      "prompt": "Chọn nghĩa phù hợp của từ: 火车",
+      "options": [
+        {
+          "id": "A",
+          "text": "Trung Quốc"
+        },
+        {
+          "id": "B",
+          "text": "đi"
+        },
+        {
+          "id": "C",
+          "text": "trở lại (phía người nói)"
+        },
+        {
+          "id": "D",
+          "text": "tàu hỏa"
+        }
+      ],
+      "answer": "D"
+    },
+    {
+      "sourceId": 7987,
+      "sourceSetId": 341,
+      "hskLevel": 2,
+      "prompt": "Chọn nghĩa phù hợp của từ: 机票",
+      "options": [
+        {
+          "id": "A",
+          "text": "vé máy bay"
+        },
+        {
+          "id": "B",
+          "text": "trở lại (phía người nói)"
+        },
+        {
+          "id": "C",
+          "text": "du lịch"
+        },
+        {
+          "id": "D",
+          "text": "máy bay"
+        }
+      ],
+      "answer": "A"
+    },
+    {
+      "sourceId": 7988,
+      "sourceSetId": 341,
+      "hskLevel": 2,
+      "prompt": "Chọn nghĩa phù hợp của từ: 朋友",
+      "options": [
+        {
+          "id": "A",
+          "text": "vé máy bay"
+        },
+        {
+          "id": "B",
+          "text": "bạn bè"
+        },
+        {
+          "id": "C",
+          "text": "máy bay"
+        },
+        {
+          "id": "D",
+          "text": "tàu hỏa"
+        }
+      ],
+      "answer": "B"
+    },
+    {
+      "sourceId": 7899,
+      "sourceSetId": 337,
+      "hskLevel": 2,
+      "prompt": "Chọn nghĩa phù hợp của từ: 过年",
+      "options": [
+        {
+          "id": "A",
+          "text": "đón Tết"
+        },
+        {
+          "id": "B",
+          "text": "một mình; một người"
+        },
+        {
+          "id": "C",
+          "text": "nhà; gia đình"
+        },
+        {
+          "id": "D",
+          "text": "bạn bè"
+        }
+      ],
+      "answer": "A"
+    },
+    {
+      "sourceId": 7900,
+      "sourceSetId": 337,
+      "hskLevel": 2,
+      "prompt": "Chọn nghĩa phù hợp của từ: 一个人",
+      "options": [
+        {
+          "id": "A",
+          "text": "mẹ"
+        },
+        {
+          "id": "B",
+          "text": "một mình; một người"
+        },
+        {
+          "id": "C",
+          "text": "bạn bè"
+        },
+        {
+          "id": "D",
+          "text": "bố"
+        }
+      ],
+      "answer": "B"
+    },
+    {
+      "sourceId": 7901,
+      "sourceSetId": 337,
+      "hskLevel": 2,
+      "prompt": "Chọn nghĩa phù hợp của từ: 家",
+      "options": [
+        {
+          "id": "A",
+          "text": "về nhà"
+        },
+        {
+          "id": "B",
+          "text": "cùng nhau"
+        },
+        {
+          "id": "C",
+          "text": "nhà; gia đình"
+        },
+        {
+          "id": "D",
+          "text": "mẹ"
+        }
+      ],
+      "answer": "C"
+    },
+    {
+      "sourceId": 7903,
+      "sourceSetId": 337,
+      "hskLevel": 2,
+      "prompt": "Chọn nghĩa phù hợp của từ: 爸爸",
+      "options": [
+        {
+          "id": "A",
+          "text": "bố"
+        },
+        {
+          "id": "B",
+          "text": "bữa ăn"
+        },
+        {
+          "id": "C",
+          "text": "gọi điện thoại"
+        },
+        {
+          "id": "D",
+          "text": "vui mừng"
+        }
+      ],
+      "answer": "A"
+    },
+    {
+      "sourceId": 7904,
+      "sourceSetId": 337,
+      "hskLevel": 2,
+      "prompt": "Chọn nghĩa phù hợp của từ: 妈妈",
+      "options": [
+        {
+          "id": "A",
+          "text": "muốn; nghĩ"
+        },
+        {
+          "id": "B",
+          "text": "mẹ"
+        },
+        {
+          "id": "C",
+          "text": "vui mừng"
+        },
+        {
+          "id": "D",
+          "text": "không thú vị"
+        }
+      ],
+      "answer": "B"
+    },
+    {
+      "sourceId": 9419,
+      "sourceSetId": 413,
+      "hskLevel": 3,
+      "prompt": "Chọn nghĩa phù hợp của từ: 学会",
+      "options": [
+        {
+          "id": "A",
+          "text": "học được; biết cách"
+        },
+        {
+          "id": "B",
+          "text": "túi; gói"
+        },
+        {
+          "id": "C",
+          "text": "sủi cảo"
+        },
+        {
+          "id": "D",
+          "text": "bột mì"
+        }
+      ],
+      "answer": "A"
+    },
+    {
+      "sourceId": 9420,
+      "sourceSetId": 413,
+      "hskLevel": 3,
+      "prompt": "Chọn nghĩa phù hợp của từ: 包",
+      "options": [
+        {
+          "id": "A",
+          "text": "thịt"
+        },
+        {
+          "id": "B",
+          "text": "túi; gói"
+        },
+        {
+          "id": "C",
+          "text": "bột mì"
+        },
+        {
+          "id": "D",
+          "text": "nước"
+        }
+      ],
+      "answer": "B"
+    },
+    {
+      "sourceId": 9421,
+      "sourceSetId": 413,
+      "hskLevel": 3,
+      "prompt": "Chọn nghĩa phù hợp của từ: 饺子",
+      "options": [
+        {
+          "id": "A",
+          "text": "món ăn; rau"
+        },
+        {
+          "id": "B",
+          "text": "nhà bếp"
+        },
+        {
+          "id": "C",
+          "text": "sủi cảo"
+        },
+        {
+          "id": "D",
+          "text": "thịt"
+        }
+      ],
+      "answer": "C"
+    },
+    {
+      "sourceId": 9422,
+      "sourceSetId": 413,
+      "hskLevel": 3,
+      "prompt": "Chọn nghĩa phù hợp của từ: 面粉",
+      "options": [
+        {
+          "id": "A",
+          "text": "nhà bếp"
+        },
+        {
+          "id": "B",
+          "text": "làm"
+        },
+        {
+          "id": "C",
+          "text": "bữa ăn"
+        },
+        {
+          "id": "D",
+          "text": "bột mì"
+        }
+      ],
+      "answer": "D"
+    },
+    {
+      "sourceId": 9423,
+      "sourceSetId": 413,
+      "hskLevel": 3,
+      "prompt": "Chọn nghĩa phù hợp của từ: 水",
+      "options": [
+        {
+          "id": "A",
+          "text": "nước"
+        },
+        {
+          "id": "B",
+          "text": "bữa ăn"
+        },
+        {
+          "id": "C",
+          "text": "giúp đỡ"
+        },
+        {
+          "id": "D",
+          "text": "trước; trước tiên"
+        }
+      ],
+      "answer": "A"
+    },
+    {
+      "sourceId": 9424,
+      "sourceSetId": 413,
+      "hskLevel": 3,
+      "prompt": "Chọn nghĩa phù hợp của từ: 肉",
+      "options": [
+        {
+          "id": "A",
+          "text": "cuối cùng"
+        },
+        {
+          "id": "B",
+          "text": "thịt"
+        },
+        {
+          "id": "C",
+          "text": "trước; trước tiên"
+        },
+        {
+          "id": "D",
+          "text": "sau đó"
+        }
+      ],
+      "answer": "B"
+    },
+    {
+      "sourceId": 9425,
+      "sourceSetId": 413,
+      "hskLevel": 3,
+      "prompt": "Chọn nghĩa phù hợp của từ: 菜",
+      "options": [
+        {
+          "id": "A",
+          "text": "túi; gói"
+        },
+        {
+          "id": "B",
+          "text": "sủi cảo"
+        },
+        {
+          "id": "C",
+          "text": "món ăn; rau"
+        },
+        {
+          "id": "D",
+          "text": "học được; biết cách"
+        }
+      ],
+      "answer": "C"
+    },
+    {
+      "sourceId": 9426,
+      "sourceSetId": 413,
+      "hskLevel": 3,
+      "prompt": "Chọn nghĩa phù hợp của từ: 厨房",
+      "options": [
+        {
+          "id": "A",
+          "text": "sủi cảo"
+        },
+        {
+          "id": "B",
+          "text": "bột mì"
+        },
+        {
+          "id": "C",
+          "text": "nước"
+        },
+        {
+          "id": "D",
+          "text": "nhà bếp"
+        }
+      ],
+      "answer": "D"
+    },
+    {
+      "sourceId": 9427,
+      "sourceSetId": 413,
+      "hskLevel": 3,
+      "prompt": "Chọn nghĩa phù hợp của từ: 做",
+      "options": [
+        {
+          "id": "A",
+          "text": "làm"
+        },
+        {
+          "id": "B",
+          "text": "nước"
+        },
+        {
+          "id": "C",
+          "text": "thịt"
+        },
+        {
+          "id": "D",
+          "text": "món ăn; rau"
+        }
+      ],
+      "answer": "A"
+    },
+    {
+      "sourceId": 9428,
+      "sourceSetId": 413,
+      "hskLevel": 3,
+      "prompt": "Chọn nghĩa phù hợp của từ: 饭",
+      "options": [
+        {
+          "id": "A",
+          "text": "làm"
+        },
+        {
+          "id": "B",
+          "text": "bữa ăn"
+        },
+        {
+          "id": "C",
+          "text": "món ăn; rau"
+        },
+        {
+          "id": "D",
+          "text": "nhà bếp"
+        }
+      ],
+      "answer": "B"
+    },
+    {
+      "sourceId": 9339,
+      "sourceSetId": 409,
+      "hskLevel": 3,
+      "prompt": "Chọn nghĩa phù hợp của từ: 认真",
+      "options": [
+        {
+          "id": "A",
+          "text": "nghiêm túc"
+        },
+        {
+          "id": "B",
+          "text": "cố gắng"
+        },
+        {
+          "id": "C",
+          "text": "học tập"
+        },
+        {
+          "id": "D",
+          "text": "ôn tập"
+        }
+      ],
+      "answer": "A"
+    },
+    {
+      "sourceId": 9340,
+      "sourceSetId": 409,
+      "hskLevel": 3,
+      "prompt": "Chọn nghĩa phù hợp của từ: 努力",
+      "options": [
+        {
+          "id": "A",
+          "text": "kết quả; điểm số"
+        },
+        {
+          "id": "B",
+          "text": "cố gắng"
+        },
+        {
+          "id": "C",
+          "text": "ôn tập"
+        },
+        {
+          "id": "D",
+          "text": "luyện tập; bài tập"
+        }
+      ],
+      "answer": "B"
+    },
+    {
+      "sourceId": 9341,
+      "sourceSetId": 409,
+      "hskLevel": 3,
+      "prompt": "Chọn nghĩa phù hợp của từ: 学习",
+      "options": [
+        {
+          "id": "A",
+          "text": "tiến bộ"
+        },
+        {
+          "id": "B",
+          "text": "thầy; cô giáo"
+        },
+        {
+          "id": "C",
+          "text": "học tập"
+        },
+        {
+          "id": "D",
+          "text": "kết quả; điểm số"
+        }
+      ],
+      "answer": "C"
+    },
+    {
+      "sourceId": 9342,
+      "sourceSetId": 409,
+      "hskLevel": 3,
+      "prompt": "Chọn nghĩa phù hợp của từ: 复习",
+      "options": [
+        {
+          "id": "A",
+          "text": "thầy; cô giáo"
+        },
+        {
+          "id": "B",
+          "text": "bạn học"
+        },
+        {
+          "id": "C",
+          "text": "bài tập về nhà"
+        },
+        {
+          "id": "D",
+          "text": "ôn tập"
+        }
+      ],
+      "answer": "D"
+    },
+    {
+      "sourceId": 9343,
+      "sourceSetId": 409,
+      "hskLevel": 3,
+      "prompt": "Chọn nghĩa phù hợp của từ: 练习",
+      "options": [
+        {
+          "id": "A",
+          "text": "luyện tập; bài tập"
+        },
+        {
+          "id": "B",
+          "text": "bài tập về nhà"
+        },
+        {
+          "id": "C",
+          "text": "ghi chép bài"
+        },
+        {
+          "id": "D",
+          "text": "câu hỏi; vấn đề"
+        }
+      ],
+      "answer": "A"
+    }
+  ]
+}

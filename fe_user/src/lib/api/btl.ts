@@ -263,6 +263,10 @@ export async function btlHskRoute(request: NextRequest, path: string) {
     if (Object.hasOwn(adminResource, route)) {
       return json(await gateway("/content/v1/" + adminResource[route], { method: "POST", token, data: await request.json() }), 201);
     }
+    const question = /^btl\/admin\/questions\/([\da-f-]+)\/pk$/i.exec(path)?.[1];
+    if (request.method === "PATCH" && question && uuid.test(question)) {
+      return json(await gateway("/content/v1/question-bank/" + question + "/pk", { method: "PATCH", token, data: await request.json() }));
+    }
     const word = /^btl\/admin\/vocabulary\/([\da-f-]+)$/i.exec(path)?.[1];
     if (request.method === "PATCH" && word && uuid.test(word)) {
       return json(await gateway("/content/v1/vocabulary/" + word, { method: "PATCH", token, data: await request.json() }));

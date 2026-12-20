@@ -47,6 +47,8 @@ Phạm vi repo này là các luồng để nghiệm thu bài tập lớn. Backen
 
 Chạy `node import-learning-catalog.mjs` rồi build lại Content để làm mới bản sao bài học và từ vựng từ API gốc. Khi nâng cấp bản BTL đã chạy kiểm thử PK, chạy `node hide-test-pk-ranks.mjs` một lần sau khi cập nhật container Game để loại các trận kiểm thử cũ khỏi thứ hạng. Các trận này vẫn còn trong lịch sử.
 
+Ngân hàng trên `/admin/content` có tùy chọn **Dùng cho PK**. Realtime Game rút 5 câu cùng cấp HSK đã bật cờ này từ Content lúc ghép trận và lưu bản câu hỏi của trận. Bản dữ liệu local gồm 45 câu trắc nghiệm chữ từ các bài luyện công khai của TriceHSK gốc ở HSK 1–3. Chạy `node import-pk-questions.mjs` và build lại Content để cập nhật bộ nhập.
+
 ## Bộ minh chứng đã lưu
 
 - [Kiểm thử màn hình mở rộng](evidence/expanded-ui.json) ghi 5 nhóm kiểm tra về đề thi, tiến độ, quyền quản trị và khôi phục mật khẩu.

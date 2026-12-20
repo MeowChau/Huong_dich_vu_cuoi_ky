@@ -5,11 +5,13 @@ import { start, text, hsk, identifier, viewer, internal, fail } from '../common/
 import {catalogRoutes,seedCatalog} from './catalog.mjs';
 import {seedSpeakingPrompts,speakingPromptRoutes} from './speaking-prompts.mjs';
 import {importLearningCatalog,listVocabulary} from './learning-catalog.mjs';
+import {seedPkQuestions} from './pk-questions.mjs';
 
 const db = await connect(new URL('./schema.sql',import.meta.url),[
   ['002-catalog',new URL('./catalog.sql',import.meta.url)],
   ['003-speaking-prompts',new URL('./speaking-prompts.sql',import.meta.url)],
   ['004-learning-catalog',new URL('./learning-catalog.sql',import.meta.url)],
+  ['005-pk-question-bank',new URL('./pk-questions.sql',import.meta.url)],
 ]);
 if (process.env.DEMO_SEED === 'true') {
   const lexicon = [
@@ -23,13 +25,14 @@ if (process.env.DEMO_SEED === 'true') {
       const id = 'f113e320-7c04-4c30-a88c-' + String(index+1).padStart(12,'0');
       const options = [meaning, lexicon[(index+1)%10][2],lexicon[(index+2)%10][2]]
         .map((label, option) => ({id:String.fromCharCode(65+option),text:label}));
-      await c.query('INSERT INTO questions VALUES($1,1,$2,$3,$4) ON CONFLICT DO NOTHING',
+      await c.query('INSERT INTO questions(id,hsk,prompt,options,answer) VALUES($1,1,$2,$3,$4) ON CONFLICT DO NOTHING',
         [id,word+' nghĩa là gì?',JSON.stringify(options),'A']);
     }
   });
   await seedCatalog(db);
   await seedSpeakingPrompts(db);
   await importLearningCatalog(db);
+  await seedPkQuestions(db);
 }
 
 await start('content',db,route => {
@@ -65,8 +68,8 @@ await start('content',db,route => {
   });
   route('get','/internal/v1/question-batches',async req => {
     internal(req);
-    const {rows}=await db.query('SELECT * FROM questions WHERE hsk=$1 ORDER BY random() LIMIT 5',[hsk(req.query.hskLevel)]);
-    if (rows.length<5) fail(409,'QUESTION_POOL_INSUFFICIENT','Chưa đủ câu hỏi cho trận');
+    const {rows}=await db.query('SELECT id,hsk,prompt,options,answer FROM questions WHERE hsk=$1 AND is_game_question AND NOT archived ORDER BY random() LIMIT 5',[hsk(req.query.hskLevel)]);
+    if (rows.length<5) fail(409,'QUESTION_POOL_INSUFFICIENT','Ngân hàng cần ít nhất 5 câu được bật cho PK ở cấp HSK này.');
     return {data:{questions:rows}};
   });
   route('get','/internal/v1/vocabulary/:id',async req => {

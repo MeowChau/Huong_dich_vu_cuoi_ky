@@ -63,7 +63,7 @@ export function catalogRoutes(route, db) {
   });
   route('get','/v1/question-bank',async req => {
     viewer(req,'admin');
-    const {rows}=await db.query('SELECT id,hsk,prompt,options,answer FROM questions ORDER BY hsk,id LIMIT 100');
+    const {rows}=await db.query('SELECT id,hsk,prompt,options,answer,is_game_question AS \"isGameQuestion\" FROM questions WHERE NOT archived ORDER BY hsk,is_game_question DESC,id LIMIT 100');
     return {data:{items:rows}};
   });
   route('get','/v1/exams',async req => {
@@ -92,24 +92,36 @@ export function catalogRoutes(route, db) {
     if (!Array.isArray(questionIds) || !questionIds.length || questionIds.length>100) fail(422,'INVALID_QUESTIONS','Chọn từ 1 đến 100 câu hỏi');
     questionIds.forEach(id=>identifier(id,'câu hỏi'));
     if (new Set(questionIds).size!==questionIds.length) fail(422,'DUPLICATE_QUESTION','Câu hỏi bị lặp');
-    const {rowCount}=await db.query('SELECT id FROM questions WHERE hsk=$1 AND id=ANY($2::uuid[])',[level,questionIds]);
+    const {rowCount}=await db.query('SELECT id FROM questions WHERE hsk=$1 AND NOT archived AND id=ANY($2::uuid[])',[level,questionIds]);
     if (rowCount!==questionIds.length) fail(422,'QUESTION_LEVEL_MISMATCH','Câu hỏi phải tồn tại và cùng cấp HSK');
     const {rows:[row]}=await db.query('INSERT INTO exams(title,description,hsk,minutes,question_ids) VALUES($1,$2,$3,$4,$5) ON CONFLICT(title) DO NOTHING RETURNING *',
       [text(title,'tên đề',150),String(description).trim().slice(0,600),level,durationMinutes,questionIds]);
     if (!row) fail(409,'EXAM_NAME_TAKEN','Tên đề thi đã được dùng');
     return {data:examView(row)};
   });
+  route('patch','/v1/question-bank/:id/pk',async req => {
+    viewer(req,'admin');
+    const enabled=req.body?.isGameQuestion;
+    if (typeof enabled!=='boolean') fail(422,'INVALID_PK_FLAG','Cần chọn có dùng câu hỏi cho PK hay không');
+    const {rows:[question]}=await db.query(
+      'UPDATE questions SET is_game_question=$2 WHERE id=$1 AND NOT archived RETURNING id',
+      [identifier(req.params.id),enabled]
+    );
+    if (!question) fail(404,'QUESTION_NOT_FOUND','Không tìm thấy câu hỏi');
+    return {data:{id:question.id,isGameQuestion:enabled}};
+  });
   route('post','/v1/question-bank',async req => {
     viewer(req,'admin');
-    const {prompt,options,answer,hskLevel}=req.body ?? {};
+    const {prompt,options,answer,hskLevel,isGameQuestion=false}=req.body ?? {};
+    if (typeof isGameQuestion!=='boolean') fail(422,'INVALID_PK_FLAG','Cờ dùng câu hỏi cho PK phải là true hoặc false');
     if (!Array.isArray(options)||options.length<2||options.length>6) fail(422,'INVALID_OPTIONS','Cần 2 đến 6 phương án');
     const choices=options.map((option,index)=>({id:String.fromCharCode(65+index),text:text(option,'phương án',180)}));
     if (!choices.some(option=>option.id===answer)||new Set(choices.map(option=>option.text)).size!==choices.length) {
       fail(422,'INVALID_CORRECT_OPTION','Phương án phải khác nhau và có một đáp án hợp lệ');
     }
     const id=randomUUID();
-    await db.query('INSERT INTO questions(id,hsk,prompt,options,answer) VALUES($1,$2,$3,$4,$5)',
-      [id,hsk(hskLevel),text(prompt,'câu hỏi',500),JSON.stringify(choices),answer]);
+    await db.query('INSERT INTO questions(id,hsk,prompt,options,answer,is_game_question) VALUES($1,$2,$3,$4,$5,$6)',
+      [id,hsk(hskLevel),text(prompt,'câu hỏi',500),JSON.stringify(choices),answer,isGameQuestion]);
     return {data:{id}};
   });
 }

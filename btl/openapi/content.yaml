@@ -434,6 +434,37 @@ paths:
                 answer:
                   type: string
                 hskLevel: *id001
+  /v1/question-bank/{id}/pk:
+    patch:
+      summary: Quản trị viên bật hoặc tắt một câu trong ngân hàng thi đấu PK
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [isGameQuestion]
+              properties:
+                isGameQuestion:
+                  type: boolean
+      responses:
+        '200':
+          description: Đã cập nhật điều kiện chọn câu cho trận PK mới
+        '403':
+          description: Cần quyền quản trị viên
+        '404':
+          description: Không tìm thấy câu hỏi khả dụng
+        '422':
+          description: Cờ PK hoặc mã câu hỏi không hợp lệ
   /v1/exams:
     get:
       summary: Danh sách đề đã xuất bản

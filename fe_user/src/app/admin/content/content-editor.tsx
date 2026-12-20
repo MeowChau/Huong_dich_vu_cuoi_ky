@@ -6,7 +6,7 @@ import { apiAction } from "@/lib/api/client";
 
 export type Topic = { id: string; name: string };
 export type Word = { id: string; hanzi: string; pinyin: string; meaning: string; hsk: number; topic_id: string | null };
-export type Question = { id: string; prompt: string; hsk: number };
+export type Question = { id: string; prompt: string; hsk: number; isGameQuestion: boolean };
 type Exam = { id: number; title: string; totalQuestions: number };
 type Form = "topics" | "vocabulary" | "questions" | "exams";
 const field = "w-full rounded-lg border border-mist bg-surface px-3 py-2 text-ink";
@@ -38,7 +38,7 @@ export function ContentEditor({ topics, words, questions, exams }: { topics: Top
     const payload = {
       topics: { name: value("topic") },
       vocabulary: { hanzi: value("hanzi"), pinyin: value("pinyin"), meaning: value("meaning"), hskLevel, topicId: value("topicId") || null },
-      questions: { prompt: value("prompt"), options: ["A", "B", "C", "D"].map(value), answer: value("answer"), hskLevel },
+      questions: { prompt: value("prompt"), options: ["A", "B", "C", "D"].map(value), answer: value("answer"), hskLevel, isGameQuestion: data.has("isGameQuestion") },
       exams: { title: value("title"), description: value("description"), durationMinutes: Number(value("duration")), questionIds: data.getAll("question"), hskLevel },
     }[resource];
 
@@ -58,6 +58,21 @@ export function ContentEditor({ topics, words, questions, exams }: { topics: Top
       setBusy(undefined);
     }
   };
+
+  async function togglePk(question: Question) {
+    if (busy) return;
+    setBusy("questions");
+    setNotice(undefined);
+    try {
+      await apiAction("btl/admin/questions/" + question.id + "/pk", { isGameQuestion: !question.isGameQuestion }, "PATCH");
+      setNotice({ form: "questions", message: "Đã cập nhật câu hỏi PK." });
+      router.refresh();
+    } catch (error) {
+      setNotice({ form: "questions", message: error instanceof Error ? error.message : "Chưa cập nhật được câu hỏi PK.", failed: true });
+    } finally {
+      setBusy(undefined);
+    }
+  }
 
   const save = (form: Form, label: string) => <>
     <button type="submit" disabled={Boolean(busy)} className="hsk-button">{busy === form ? "Đang lưu…" : label}</button>
@@ -90,8 +105,19 @@ export function ContentEditor({ topics, words, questions, exams }: { topics: Top
       <Field label="Nội dung câu hỏi"><textarea name="prompt" className={field} required maxLength={500}/></Field>
       <div className="grid gap-3 sm:grid-cols-2">{["A", "B", "C", "D"].map(option => <Field key={option} label={"Phương án " + option}><input name={option} className={field} required maxLength={180}/></Field>)}</div>
       <Field label="Đáp án đúng"><select name="answer" className={field}>{["A", "B", "C", "D"].map(option => <option key={option}>{option}</option>)}</select></Field>
+      <label className="flex items-center gap-2 text-sm text-ink">
+        <input type="checkbox" name="isGameQuestion" /> Dùng cho thi đấu PK
+      </label>
       {save("questions", "Thêm câu hỏi")}
-      <ul className="max-h-36 list-inside list-disc space-y-1 overflow-auto text-sm" aria-label="Danh sách câu hỏi">{questions.map(question => <li key={question.id}>HSK {question.hsk} · {question.prompt}</li>)}</ul>
+      <ul className="max-h-52 divide-y divide-mist overflow-auto text-sm" aria-label="Danh sách câu hỏi">
+        {questions.map(question => <li key={question.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+          <span>HSK {question.hsk} · {question.prompt}</span>
+          <button type="button" className={question.isGameQuestion ? "hsk-button" : "hsk-button-secondary"}
+            aria-pressed={question.isGameQuestion} disabled={Boolean(busy)} onClick={() => void togglePk(question)}>
+            Dùng cho PK
+          </button>
+        </li>)}
+      </ul>
     </form>
 
     <form className={card} onSubmit={submit("exams")}>
