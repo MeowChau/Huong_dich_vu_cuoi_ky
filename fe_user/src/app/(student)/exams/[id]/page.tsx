@@ -1,7 +1,8 @@
 import { cache } from "react";
 import type { Metadata } from "next";
 import { NavigationLink as Link } from "@/components/shell/navigation-protection";
-import { examDetailHref, resourceId } from "@/lib/attempt-routes";
+import { btlEnabled } from "@/lib/api/config";
+import { examAttemptHref, examDetailHref, resourceId } from "@/lib/attempt-routes";
 import { notFound, permanentRedirect } from "next/navigation";
 import { serverApi } from "@/lib/api/server";
 import { ApiError } from "@/lib/api/client";
@@ -43,7 +44,7 @@ export default async function ExamPage({ params, searchParams }: { params: Promi
       <div className="w-fit"><HskBadge level={exam.hskLevel} /></div>
       {exam.access?.isFree && <p className="text-sm font-medium text-success">Đề miễn phí của HSK {exam.hskLevel} · Bạn có thể làm lại để ôn tập.</p>}
       {exam.access && (!exam.access.isFree || paymentId) && <ExamPurchase examId={exam.id} title={exam.title} access={exam.access} paymentId={paymentId} />}
-      {exam.access?.canAttempt !== false && <StartExamButton examId={id} level={exam.hskLevel} title={exam.title} />}
+      {exam.access?.canAttempt !== false && (btlEnabled ? <Link href={examAttemptHref(id)} className="hsk-button w-fit">Bắt đầu làm bài</Link> : <StartExamButton examId={id} level={exam.hskLevel} title={exam.title} />)}
     </div>
 
     <section aria-labelledby="exam-structure-title" className="hsk-panel min-w-0">
@@ -54,7 +55,7 @@ export default async function ExamPage({ params, searchParams }: { params: Promi
       <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
         <div className="rounded-lg bg-paper p-4"><dt className="text-xs text-slate">Tổng số câu</dt><dd className="mt-1 text-xl font-semibold tabular-nums text-brand dark:text-ink">{totalQuestions} <span className="text-sm font-normal text-slate">câu</span></dd></div>
         <div className="rounded-lg bg-paper p-4"><dt className="text-xs text-slate">Số phần thi</dt><dd className="mt-1 text-xl font-semibold tabular-nums text-brand dark:text-ink">{sections.length} <span className="text-sm font-normal text-slate">phần</span></dd></div>
-        <div className="col-span-2 rounded-lg bg-paper p-4 sm:col-span-1"><dt className="text-xs text-slate">Thời gian mặc định</dt><dd className="mt-1 text-xl font-semibold tabular-nums text-brand dark:text-ink">{defaultExamMinutes(exam.hskLevel)} <span className="text-sm font-normal text-slate">phút</span></dd></div>
+        <div className="col-span-2 rounded-lg bg-paper p-4 sm:col-span-1"><dt className="text-xs text-slate">Thời gian mặc định</dt><dd className="mt-1 text-xl font-semibold tabular-nums text-brand dark:text-ink">{exam.durationMinutes ?? defaultExamMinutes(exam.hskLevel)} <span className="text-sm font-normal text-slate">phút</span></dd></div>
       </dl>
       {sections.length > 0 && <ol className="mt-5 divide-y divide-mist">{sections.map((section, index) => {
         const skill = section.skill || section.sectionQuestions.find(item => item.question?.skill)?.question?.skill;
@@ -66,7 +67,7 @@ export default async function ExamPage({ params, searchParams }: { params: Promi
           </div>
         </li>;
       })}</ol>}
-      <p className="mt-5 border-t border-mist pt-4 text-xs leading-6 text-slate">Bạn có thể chọn thời gian và cách chấm khi bấm “Bắt đầu làm bài”. Đồng hồ đếm ngược bắt đầu sau khi vào bài; hết giờ, hệ thống tự nộp câu trả lời.</p>
+      <p className="mt-5 border-t border-mist pt-4 text-xs leading-6 text-slate">{"Đồng hồ bắt đầu khi vào bài. " + (btlEnabled ? "Hết giờ, hệ thống nộp các đáp án đã lưu." : "Bạn có thể chọn thời gian và cách chấm khi bấm Bắt đầu làm bài.")}</p>
     </section>
     <p className="hsk-notice">Nộp bài và lưu thành công để xem lại trong Lịch sử bài làm. Kết quả là điểm luyện tập nội bộ, không phải chứng chỉ thi HSK chính thức.</p>
     <SourceAttemptHistory kind="exam" sourceId={Number(id)} />

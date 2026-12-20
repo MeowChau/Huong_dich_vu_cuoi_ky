@@ -10,7 +10,6 @@ import { GoogleSignIn } from "@/components/auth/google-sign-in";
 import { AccountApprovalDialog } from "@/components/auth/account-approval-dialog";
 import type { HskUser } from "@/lib/api/types";
 import { loginSchema } from "@/lib/validations/auth";
-import { btlEnabled } from "@/lib/api/config";
 import { useValidatedForm } from "@/hooks/use-validated-form";
 import { Field } from "@/components/ui/field";
 
@@ -157,11 +156,11 @@ export default function LoginPage() {
         <div className="flex items-center justify-between gap-4">
 <span className="text-sm text-slate">Tài khoản học viên</span>
 
-          {!btlEnabled && <Link
+          <Link
             href="/forgot-password"
             className="text-sm font-semibold text-teal transition-colors hover:text-teal-deep"
           >
-             Quên mật khẩu? </Link>}
+             Quên mật khẩu? </Link>
         </div>
 
         {error && (
@@ -181,7 +180,7 @@ export default function LoginPage() {
           {loading ? "Đang đăng nhập…" : "Đăng nhập"}
         </button>
       </form>
-      {!btlEnabled && <GoogleSignIn disabled={loading} onBusyChange={setGoogleBusy} />}
+      <GoogleSignIn disabled={loading} onBusyChange={setGoogleBusy} />
 
       <p className="mt-7 text-center text-sm text-slate">
          Chưa có tài khoản TriceHSK? {" "}

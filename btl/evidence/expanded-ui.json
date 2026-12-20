@@ -1,0 +1,26 @@
+{
+  "testedAt": "2026-12-20T12:06:43.194Z",
+  "environment": "Docker Compose localhost; Chrome",
+  "conditions": [
+    {
+      "name": "Exam API resumes draft and enforces ownership, answer validity and result visibility",
+      "result": "passed"
+    },
+    {
+      "name": "Chrome loads an exam, saves through refresh, submits once, reviews results and shows history",
+      "result": "passed"
+    },
+    {
+      "name": "Chrome opens topics, vocabulary, history of pronunciation and PK ranking, then saves goals and check-in",
+      "result": "passed"
+    },
+    {
+      "name": "Chrome authorizes admin, adds a topic, creates and updates vocabulary, adds a question and publishes an exam; student receives 403",
+      "result": "passed"
+    },
+    {
+      "name": "Chrome and MailDev reset password; old password, session and consumed link are rejected",
+      "result": "passed"
+    }
+  ]
+}

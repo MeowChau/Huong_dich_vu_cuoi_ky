@@ -2,7 +2,9 @@ import { randomUUID } from 'node:crypto';
 import { connect, transaction } from '../common/db.mjs';
 import { start, text, hsk, identifier, viewer, internal, fail } from '../common/runtime.mjs';
 
-const db = await connect(new URL('./schema.sql',import.meta.url));
+import {catalogRoutes,seedCatalog} from './catalog.mjs';
+
+const db = await connect(new URL('./schema.sql',import.meta.url),[['002-catalog',new URL('./catalog.sql',import.meta.url)]]);
 if (process.env.DEMO_SEED === 'true') {
   const lexicon = [
     ['你好','nǐ hǎo','Xin chào'],['谢谢','xièxie','Cảm ơn'],['再见','zàijiàn','Tạm biệt'],
@@ -11,7 +13,7 @@ if (process.env.DEMO_SEED === 'true') {
   ];
   await transaction(db,async c => {
     for (const [index,[word,pinyin,meaning]] of lexicon.entries()) {
-      await c.query('INSERT INTO vocabulary VALUES($1,$2,$3,$4,1) ON CONFLICT DO NOTHING',[randomUUID(),word,pinyin,meaning]);
+      await c.query('INSERT INTO vocabulary(id,hanzi,pinyin,meaning,hsk) VALUES($1,$2,$3,$4,1) ON CONFLICT DO NOTHING',[randomUUID(),word,pinyin,meaning]);
       const id = 'f113e320-7c04-4c30-a88c-' + String(index+1).padStart(12,'0');
       const options = [meaning, lexicon[(index+1)%10][2],lexicon[(index+2)%10][2]]
         .map((label, option) => ({id:String.fromCharCode(65+option),text:label}));
@@ -19,19 +21,24 @@ if (process.env.DEMO_SEED === 'true') {
         [id,word+' nghĩa là gì?',JSON.stringify(options),'A']);
     }
   });
+  await seedCatalog(db);
 }
 
 await start('content',db,route => {
+  catalogRoutes(route,db);
   route('get','/v1/vocabulary',async req => {
     const level = req.query.hskLevel === undefined ? null : hsk(req.query.hskLevel);
-    const {rows} = await db.query('SELECT * FROM vocabulary WHERE ($1::int IS NULL OR hsk=$1) ORDER BY hanzi LIMIT 25',[level]);
+    const topic=req.query.topicId ? identifier(req.query.topicId,'chủ đề') : null;
+    const {rows} = await db.query('SELECT * FROM vocabulary WHERE ($1::int IS NULL OR hsk=$1) AND ($2::uuid IS NULL OR topic_id=$2) ORDER BY hanzi LIMIT 100',[level,topic]);
     return {data:{items:rows}};
   });
   route('post','/v1/vocabulary',async req => {
     viewer(req,'admin');
     const body=req.body ?? {};
-    const {rows:[item]} = await db.query('INSERT INTO vocabulary VALUES($1,$2,$3,$4,$5) ON CONFLICT(hanzi,hsk) DO NOTHING RETURNING *',
-      [randomUUID(),text(body.hanzi,'chữ Hán'),text(body.pinyin,'pinyin'),text(body.meaning,'nghĩa'),hsk(body.hskLevel)]);
+    const topic=body.topicId ? identifier(body.topicId,'chủ đề') : null;
+    if(topic && !(await db.query('SELECT 1 FROM topics WHERE id=$1',[topic])).rowCount) fail(422,'UNKNOWN_TOPIC','Chủ đề không tồn tại');
+    const {rows:[item]} = await db.query('INSERT INTO vocabulary(id,hanzi,pinyin,meaning,hsk,topic_id) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(hanzi,hsk) DO NOTHING RETURNING *',
+      [randomUUID(),text(body.hanzi,'chữ Hán'),text(body.pinyin,'pinyin'),text(body.meaning,'nghĩa'),hsk(body.hskLevel),topic]);
     if (!item) fail(409,'VOCABULARY_ALREADY_EXISTS','Từ vựng đã có');
     return {data:item};
   });

@@ -33,7 +33,7 @@ server {
   }
   location /identity/ { limit_req zone=tricehsk burst=40 nodelay; set $identity_upstream ${IDENTITY_SERVICE_URL}; rewrite ^/identity/(.*)$ /$1 break; proxy_pass $identity_upstream; }
   location /content/ { limit_req zone=tricehsk burst=40 nodelay; set $content_upstream ${CONTENT_SERVICE_URL}; rewrite ^/content/(.*)$ /$1 break; proxy_pass $content_upstream; }
-  location /learning/ { limit_req zone=tricehsk burst=40 nodelay; set $learning_upstream ${LEARNING_SERVICE_URL}; rewrite ^/learning/(.*)$ /$1 break; proxy_pass $learning_upstream; }
+  location ~ ^/learning/(?:v1/|health$) { limit_req zone=tricehsk burst=40 nodelay; set $learning_upstream ${LEARNING_SERVICE_URL}; rewrite ^/learning/(.*)$ /$1 break; proxy_pass $learning_upstream; }
   location /game/ { limit_req zone=tricehsk burst=40 nodelay; set $game_upstream ${GAME_SERVICE_URL}; rewrite ^/game/(.*)$ /$1 break; proxy_pass $game_upstream; }
   location = /assessment/health { set $ai_upstream ${AI_SERVICE_URL}; proxy_pass $ai_upstream/health; }
   location /socket.io/ {

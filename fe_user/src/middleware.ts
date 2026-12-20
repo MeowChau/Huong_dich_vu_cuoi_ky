@@ -15,6 +15,8 @@ export async function middleware(request: NextRequest) {
   if (canonical) return NextResponse.redirect(new URL(canonical, request.url), 308);
   if (pathname === "/signup")
     return NextResponse.redirect(new URL("/register", request.url));
+  if (btlEnabled && pathname === "/admin") return NextResponse.redirect(new URL("/admin/content", request.url));
+  if (btlEnabled && pathname === "/admin/content") return NextResponse.next();
   if (
     pathname === "/admin" ||
     pathname.startsWith("/admin/") ||

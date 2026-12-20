@@ -194,6 +194,16 @@ paths:
             example:
               questionId: f113e320-7c04-4c30-a88c-000000000001
               optionId: A
+  /v1/leaderboard:
+    get:
+      summary: Bảng xếp hạng từ các trận PK đã kết thúc
+      responses:
+        '200':
+          description: Danh sách người chơi và tổng điểm
+        '401':
+          description: Cần đăng nhập
+      security:
+      - bearer: []
   /health:
     get:
       summary: Trạng thái dịch vụ

@@ -29,6 +29,12 @@ paths:
           type: integer
           minimum: 1
           maximum: 9
+      - name: topicId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
     post:
       summary: Lưu từ vựng
       responses:
@@ -61,6 +67,10 @@ paths:
                   type: string
                 hskLevel:
                   type: integer
+                topicId:
+                  type: string
+                  format: uuid
+                  nullable: true
               required:
               - hanzi
               - pinyin
@@ -286,6 +296,229 @@ paths:
         schema:
           type: string
           format: uuid
+  /v1/topics:
+    get:
+      summary: Danh sách chủ đề từ vựng
+      responses:
+        '200':
+          description: Danh sách chủ đề
+    post:
+      summary: Quản trị viên thêm chủ đề
+      responses:
+        '201':
+          description: Đã thêm
+        '403':
+          description: Cần vai trò quản trị viên
+        '409':
+          description: Tên đã tồn tại
+        '422':
+          description: Tên chủ đề không hợp lệ
+      security:
+      - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - name
+              properties:
+                name:
+                  type: string
+                  maxLength: 100
+  /v1/vocabulary/{id}:
+    patch:
+      summary: Quản trị viên cập nhật từ vựng và chủ đề
+      responses:
+        '200':
+          description: Đã lưu
+        '403':
+          description: Cần vai trò quản trị viên
+        '404':
+          description: Không tìm thấy từ
+        '409':
+          description: Từ bị trùng
+        '422':
+          description: Từ vựng hoặc chủ đề không hợp lệ
+      security:
+      - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - hanzi
+              - pinyin
+              - meaning
+              - hskLevel
+              properties:
+                hanzi:
+                  type: string
+                pinyin:
+                  type: string
+                meaning:
+                  type: string
+                hskLevel: &id001
+                  type: integer
+                  minimum: 1
+                  maximum: 9
+                topicId:
+                  type: string
+                  format: uuid
+                  nullable: true
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: &id002
+          type: string
+          format: uuid
+  /v1/question-bank:
+    get:
+      summary: Quản trị viên xem câu hỏi và đáp án
+      responses:
+        '200':
+          description: Danh sách ngân hàng câu hỏi
+        '403':
+          description: Cần vai trò quản trị viên
+      security:
+      - bearer: []
+    post:
+      summary: Quản trị viên thêm câu hỏi trắc nghiệm
+      responses:
+        '201':
+          description: Đã thêm
+        '403':
+          description: Cần vai trò quản trị viên
+        '422':
+          description: Phương án hoặc đáp án không hợp lệ
+      security:
+      - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - prompt
+              - options
+              - answer
+              - hskLevel
+              properties:
+                prompt:
+                  type: string
+                options:
+                  type: array
+                  items:
+                    type: string
+                answer:
+                  type: string
+                hskLevel: *id001
+  /v1/exams:
+    get:
+      summary: Danh sách đề đã xuất bản
+      responses:
+        '200':
+          description: Danh sách đề đã phân trang
+        '422':
+          description: Cấp HSK không hợp lệ
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - name: hskLevel
+        in: query
+        required: false
+        schema: *id001
+      - name: search
+        in: query
+        required: false
+        schema:
+          type: string
+    post:
+      summary: Quản trị viên xuất bản đề trắc nghiệm miễn phí
+      responses:
+        '201':
+          description: Đã xuất bản
+        '403':
+          description: Cần vai trò quản trị viên
+        '409':
+          description: Tên đề đã tồn tại
+        '422':
+          description: Câu hỏi hoặc thời lượng sai quy tắc
+      security:
+      - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - title
+              - hskLevel
+              - durationMinutes
+              - questionIds
+              properties:
+                title:
+                  type: string
+                description:
+                  type: string
+                hskLevel: *id001
+                durationMinutes:
+                  type: integer
+                  minimum: 1
+                  maximum: 180
+                questionIds:
+                  type: array
+                  items: *id002
+  /v1/exams/{id}:
+    get:
+      summary: Cấu trúc đề thi công khai
+      responses:
+        '200':
+          description: Chi tiết đề
+        '404':
+          description: Không tìm thấy đề
+        '422':
+          description: Mã đề sai định dạng
+      parameters:
+      - &id003
+        name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  /internal/v1/exams/{id}:
+    get:
+      summary: Learning lấy bản đề cùng đáp án để chấm
+      responses:
+        '200':
+          description: Bản đề và đáp án
+        '404':
+          description: Không tìm thấy đề
+        '409':
+          description: Đề thiếu câu hỏi
+      security:
+      - internal: []
+      parameters:
+      - *id003
+      servers:
+      - url: http://content:3000
   /health:
     get:
       summary: Trạng thái dịch vụ

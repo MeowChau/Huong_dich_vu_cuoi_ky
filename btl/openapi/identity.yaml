@@ -121,6 +121,75 @@ paths:
         schema:
           type: string
           format: uuid
+  /v1/sessions/google:
+    post:
+      summary: Đăng nhập bằng Google
+      responses:
+        '201':
+          description: Đã tạo phiên
+        '401':
+          description: Danh tính không hợp lệ
+        '409':
+          description: Email đã dùng
+        '503':
+          description: Google chưa được cấu hình hoặc đang lỗi
+        '504':
+          description: Google phản hồi chậm
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - idToken
+              properties:
+                idToken:
+                  type: string
+                  maxLength: 16384
+  /v1/password-resets:
+    post:
+      summary: Yêu cầu email đặt lại mật khẩu
+      responses:
+        '202':
+          description: Đã tiếp nhận yêu cầu
+        '422':
+          description: Email không hợp lệ
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - email
+              properties:
+                email:
+                  type: string
+                  format: email
+    put:
+      summary: Đặt mật khẩu mới với mã dùng một lần
+      responses:
+        '204':
+          description: Đã thay mật khẩu và đóng phiên cũ
+        '422':
+          description: Mã hoặc mật khẩu không hợp lệ
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - hash
+              - password
+              properties:
+                hash:
+                  type: string
+                  maxLength: 128
+                password:
+                  type: string
+                  format: password
   /health:
     get:
       summary: Trạng thái dịch vụ

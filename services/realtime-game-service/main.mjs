@@ -243,6 +243,16 @@ await start('game',db,route=>{
     } else await redis.zrem('matchmaking:'+row.level,id).catch(()=>{});
     return {status:204};
   });
+  route('get','/v1/leaderboard',async req=>{
+    viewer(req);
+    const {rows}=await db.query(
+      "WITH history AS (SELECT m.state,m.updated_at,u.user_id FROM matches m CROSS JOIN LATERAL unnest(m.users) u(user_id) WHERE stage='finished') "+
+      "SELECT user_id AS \"userId\",coalesce((array_agg(state->'names'->>user_id::text ORDER BY updated_at DESC) FILTER (WHERE state->'names'->>user_id::text IS NOT NULL))[1],'Học viên') AS name,"+
+      "count(*)::int AS matches,count(*) FILTER (WHERE state->>'winnerId'=user_id::text)::int AS wins,"+
+      "count(*) FILTER (WHERE state->>'winnerId' IS NULL)::int AS draws, sum(coalesce((state->'scores'->>user_id::text)::int,0))::int AS score "+
+      "FROM history GROUP BY user_id ORDER BY wins DESC,score DESC,user_id LIMIT 50");
+    return {data:{items:rows}};
+  });
   route('get','/v1/matches',async req=>{
     const {rows}=await db.query('SELECT * FROM matches WHERE users @> ARRAY[$1::uuid] ORDER BY updated_at DESC LIMIT 25',[viewer(req).id]);
     return {data:{items:rows.map(publicMatch)}};

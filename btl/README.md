@@ -1,6 +1,6 @@
 # TriceHSK · Bài tập lớn hướng dịch vụ
 
-Bản này chạy riêng trên máy thử với 5 dịch vụ NestJS, 5 database PostgreSQL, Redis, RabbitMQ và Nginx. Code trong `services/` dùng cùng thư viện hỗ trợ HTTP, PostgreSQL và hàng đợi. Mỗi service có entrypoint, Dockerfile, schema và container riêng. Nginx chỉ công bố cổng local 18080. Web học viên Next.js được lấy từ commit 59ffb79 của TriceHSK-Web và đặt trong thư mục `fe_user/`. Web đi qua cùng Gateway, ghi phiên đăng nhập bằng cookie riêng cho bản bài tập lớn và dùng SSE cho màn hình PK. Container Web phục vụ giao diện, bên cạnh 5 service nghiệp vụ.
+Bản này chạy riêng trên máy thử với 5 dịch vụ NestJS, 5 database PostgreSQL, Redis, RabbitMQ và Nginx. Code trong `services/` dùng cùng thư viện hỗ trợ HTTP, PostgreSQL và hàng đợi. Mỗi service có entrypoint, Dockerfile, schema và container riêng. Nginx công bố cổng local 18080. MailDev dùng cổng local 18025 cho thư demo. Web học viên Next.js được lấy từ commit 59ffb79 của TriceHSK-Web và đặt trong thư mục `fe_user/`. Web đi qua cùng Gateway, ghi phiên đăng nhập bằng cookie riêng cho bản bài tập lớn và dùng SSE cho màn hình PK. Container Web phục vụ giao diện, bên cạnh 5 service nghiệp vụ.
 
 ## Khởi động
 
@@ -31,10 +31,22 @@ Lệnh thứ hai chạy trên Compose local và dừng/tạo lại riêng contai
 
 Phạm vi repo này là các luồng để nghiệm thu bài tập lớn. Backend, admin và tài liệu gốc nằm trong bản sao để đối chiếu. Tài liệu mẫu trong `../docs/huong-dich-vu/` lưu lịch sử thiết kế. Các API của bản chạy được ghi ở `openapi/`.
 
-Các luồng UI đã nối gồm đăng nhập/đăng ký, PK và lịch sử PK, từ vựng, hồ sơ đọc và ghi âm phát âm. Các chức năng khác cần hoàn thiện API tương ứng. Trang kỹ thuật ở đường dẫn `/btl-demo/`.
+## Các màn hình mở rộng
+
+| Màn hình | Demo |
+| --- | --- |
+| Chủ đề và từ vựng | Mở `/learning`, chọn chủ đề để lọc từ, rồi lưu trạng thái ôn tập. |
+| Đề thi và lịch sử | Vào `/exams`, xem đề, làm bài, tải lại trang để tiếp tục, nộp và xem từng đáp án. Mục `/history` giữ các lượt đã nộp. Hai đề mẫu miễn phí dùng câu trắc nghiệm HSK 1. Content giữ đề và đáp án. Learning lưu lượt làm, đếm thời hạn ở máy chủ và chấm từ bản câu hỏi đã chụp khi bắt đầu. |
+| Hồ sơ và điểm danh | Mục `/profile` cho đổi mục tiêu HSK, điểm danh một lần mỗi ngày và xem số ngày đã điểm danh. |
+| Xếp hạng và lịch sử phát âm | Mục `/leaderboard` sắp theo tổng điểm PK. Mục `/practice/speaking/history` hiển thị tác vụ phát âm và kết quả, có nhãn khi dùng dữ liệu mô phỏng. |
+| Quản lý học liệu | Đăng nhập bằng `admin@demo.test` với `DEMO_PASSWORD` để mở `/admin/content`. Thử thêm chủ đề, thêm hoặc sửa từ, thêm câu hỏi và xuất bản đề. |
+| Quên mật khẩu | Mở `/forgot-password`, lấy thư trong MailDev ở `http://127.0.0.1:18025` rồi đặt lại qua liên kết dùng một lần. |
+
+Để thử đăng nhập Google, đặt cùng `GOOGLE_CLIENT_ID` cho Web và Identity thông qua `.env` trong thư mục này và chạy lại Compose. Google Cloud cần cấu hình origin của máy demo. MailDev là hộp thư local. Nếu đổi cổng Gateway, đặt thêm `BTL_PUBLIC_URL` để liên kết đặt lại trỏ đúng cổng. Trang kỹ thuật ở `/btl-demo/`.
 
 ## Bộ minh chứng đã lưu
 
+- [Kiểm thử màn hình mở rộng](evidence/expanded-ui.json) ghi 5 nhóm kiểm tra về đề thi, tiến độ, quyền quản trị và khôi phục mật khẩu.
 - [Kết quả Postman chạy bằng Newman](evidence/newman.json) có 21 request và 22 assertion đạt.
 - [Kết quả tích hợp và thử lỗi](evidence/acceptance.json) có 42 response được ghi lại, kèm xác nhận 503 khi Learning dừng và 504 khi Content bị tạm dừng lâu hơn thời hạn của Gateway.
 - [Kiểm thử Web học viên bằng Chrome](evidence/student-ui.json) gồm đăng ký, đăng nhập, đăng xuất, ghi nhớ từ, PK qua SSE khi Learning bị tắt và bật lại, lịch sử, hồ sơ và ghi âm.

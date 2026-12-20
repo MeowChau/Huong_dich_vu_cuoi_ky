@@ -1,3 +1,5 @@
+import { btlEnabled } from "@/lib/api/config";
+import { BtlLeaderboard } from "./btl-leaderboard";
 import { NavigationForm } from "@/components/shell/navigation-protection";
 import { serverApi, requireApiUser } from "@/lib/api/server";
 import { publicMedia } from "@/lib/api/config";
@@ -8,6 +10,7 @@ import { HSK_LEVELS } from "@/lib/hsk";
 export const metadata = { title: "Bảng xếp hạng" };
 export default async function LeaderboardPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const user = await requireApiUser();
+  if (btlEnabled) return <BtlLeaderboard />;
   const params = await searchParams;
   const query = parseCatalogQuery(params);
   const metric = params.metric === "exp" ? "exp" : "streak";

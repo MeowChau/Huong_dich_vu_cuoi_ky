@@ -111,6 +111,7 @@ export interface HskPractice {
 }
 export interface HskExam {
   id: number;
+  durationMinutes?: number;
   title: string;
   hskLevel: number;
   totalQuestions?: number;

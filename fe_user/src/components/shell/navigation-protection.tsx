@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { LoadingIndicator, PageLoadingContext } from "@/components/ui/loading-spinner";
+import { btlEnabled } from "@/lib/api/config";
 import { installNavigationProtection, type NavigationBlocker } from "@/lib/navigation-protection";
 
 type Router = ReturnType<typeof useRouter>;
@@ -158,6 +159,7 @@ export function NavigationProtectionProvider({ children }: { children: React.Rea
 export const NavigationLink = forwardRef<HTMLAnchorElement, ComponentPropsWithoutRef<typeof Link>>(function NavigationLink({ onNavigate, replace, scroll, ...props }, forwardedRef) {
   const navigation = useContext(NavigationContext);
   const anchorRef = useRef<HTMLAnchorElement | null>(null);
+  if (btlEnabled) return <Link {...props} replace={replace} scroll={scroll} ref={forwardedRef} onNavigate={onNavigate} prefetch={false} />;
   return <Link {...props} replace={replace} scroll={scroll} ref={element => {
     anchorRef.current = element;
     if (typeof forwardedRef === "function") forwardedRef(element);

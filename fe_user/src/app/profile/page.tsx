@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { ACCESS_COOKIE, btlEnabled } from "@/lib/api/config";
+import { BtlProgress } from "@/components/learning/btl-progress";
 import { gateway } from "@/lib/api/btl";
 import { requireApiUser } from "@/lib/api/server";
 import { profileDetail } from "@/lib/api/learning";
@@ -13,7 +14,7 @@ export default async function ProfilePage() {
   const user = await requireApiUser();
   if (btlEnabled) {
     const token = (await cookies()).get(ACCESS_COOKIE)?.value;
-    const summary = await gateway<{currentHskLevel:number;targetHskLevel:number;spiritStoneBalance:number}>("/learning/v1/profiles/me", { token });
+    const summary = await gateway<{currentHskLevel:number;targetHskLevel:number;spiritStoneBalance:number;studyDays:number;checkedInToday:boolean}>("/learning/v1/profiles/me", { token });
     return <section className="hsk-panel max-w-3xl space-y-5">
       <h1 className="hsk-section-title">Hồ sơ học viên</h1>
       <dl className="grid gap-4 sm:grid-cols-2">
@@ -23,6 +24,7 @@ export default async function ProfilePage() {
         <div><dt className="text-sm text-slate">Mục tiêu</dt><dd className="font-semibold text-ink">HSK {summary.targetHskLevel}</dd></div>
         <div><dt className="text-sm text-slate">Số dư Linh Thạch</dt><dd className="font-semibold text-brand">{summary.spiritStoneBalance.toLocaleString("vi-VN")}</dd></div>
       </dl>
+      <BtlProgress current={summary.currentHskLevel} target={summary.targetHskLevel} initialDays={summary.studyDays} initialCheckIn={summary.checkedInToday} />
     </section>;
   }
   const profile = profileDetail(user);

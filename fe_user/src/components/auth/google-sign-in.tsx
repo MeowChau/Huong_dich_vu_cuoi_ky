@@ -1,5 +1,6 @@
 "use client";
 
+import { btlEnabled } from "@/lib/api/config";
 import Script from "next/script";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigationRouter as useRouter } from "@/components/shell/navigation-protection";
@@ -192,6 +193,7 @@ export function GoogleSignIn({ disabled = false, onBusyChange }: { disabled?: bo
   const buttonFrame = "hsk-auth-button bg-surface text-ink dark:bg-paper";
   const onReady = useCallback(() => { setScriptReady(true); setScriptFailed(false); }, []);
 
+  if (btlEnabled && !loading && !challenge) return null;
   return <section className="mt-6 space-y-3" aria-label="Đăng nhập bằng Google">
     <div className="flex items-center gap-3 text-xs text-slate"><span className="h-px flex-1 bg-mist" /><span>Hoặc tiếp tục với</span><span className="h-px flex-1 bg-mist" /></div>
     {challenge && <Script id="google-identity-services" src="https://accounts.google.com/gsi/client?hl=vi" strategy="afterInteractive" onReady={onReady}
@@ -214,6 +216,6 @@ export function GoogleSignIn({ disabled = false, onBusyChange }: { disabled?: bo
     {busy && <p role="status" className="text-center text-sm text-ink">Đang xác thực tài khoản Google…</p>}
     <AccountApprovalDialog open={Boolean(approvalMessage)} message={approvalMessage} onClose={() => setApprovalMessage("")} />
     {error && <div role="alert" className="rounded-lg border border-danger/20 bg-danger/5 p-3 text-sm leading-6 text-danger"><p>{error}</p><button type="button" className="mt-2 font-semibold underline" onClick={() => { if (scriptFailed) window.location.reload(); else setVersion(current => current + 1); }}>Thử lại</button></div>}
-    <p className="text-center text-xs leading-5 text-slate">Tài khoản mới cần được quản trị viên duyệt trước khi vào học.</p>
+    {!btlEnabled && <p className="text-center text-xs leading-5 text-slate">Tài khoản mới cần được quản trị viên duyệt trước khi vào học.</p>}
   </section>;
 }

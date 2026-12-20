@@ -25,6 +25,7 @@ services:
     init: true
     environment:
       HSK_BTL_GATEWAY_URL: http://gateway:8080
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       NEXT_PUBLIC_BTL_MODE: "1"
       HOSTNAME: "0.0.0.0"
       PORT: "3002"
@@ -72,6 +73,15 @@ services:
       interval: 5s
       timeout: 5s
       retries: 30
+  maildev:
+    image: maildev/maildev:2.1.0
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:1080/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    ports:
+      - "127.0.0.1:${BTL_MAIL_PORT:-18025}:1080"
   redis:
     image: redis:7-alpine
     healthcheck:
@@ -104,6 +114,10 @@ services:
       DB_USER: identity_owner
       DB_PASSWORD: ${IDENTITY_DB_PASSWORD:?Run setup first}
       JWT_PRIVATE_KEY_PATH: /run/keys/private.pem
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      SMTP_HOST: maildev
+      SMTP_PORT: "1025"
+      RESET_PUBLIC_URL: ${BTL_PUBLIC_URL:-http://127.0.0.1:18080}
       DEMO_PASSWORD: ${DEMO_PASSWORD:?Run setup first}
     volumes:
       - ./keys/public.pem:/run/keys/public.pem:ro

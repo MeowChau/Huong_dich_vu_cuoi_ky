@@ -146,6 +146,15 @@ paths:
       security:
       - bearer: []
   /v1/assessment-requests:
+    get:
+      summary: Lịch sử chấm phát âm của học viên
+      responses:
+        '200':
+          description: Danh sách tác vụ và kết quả
+        '401':
+          description: Cần đăng nhập
+      security:
+      - bearer: []
     post:
       summary: Nhận yêu cầu chấm phát âm
       responses:
@@ -235,6 +244,166 @@ paths:
         schema:
           type: string
           format: uuid
+  /v1/exams/{id}/attempts:
+    post:
+      summary: Mở hoặc tiếp tục lượt làm đề
+      responses:
+        '200':
+          description: Tiếp tục lượt đang mở
+        '201':
+          description: Tạo lượt mới
+        '404':
+          description: Không tìm thấy đề
+        '503':
+          description: Content không sẵn sàng
+        '504':
+          description: Hết hạn chờ Content
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+  /v1/exam-attempts:
+    get:
+      summary: Lịch sử đề thi đã nộp của học viên
+      responses:
+        '200':
+          description: Lịch sử đã phân trang
+        '422':
+          description: Bộ lọc không hợp lệ
+      security:
+      - bearer: []
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+      - name: kind
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: skill
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: search
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: hskLevel
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 9
+      - name: sourceId
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+  /v1/exam-attempts/{id}:
+    get:
+      summary: Xem trạng thái hoặc bản nháp của học viên
+      responses:
+        '200':
+          description: Trạng thái lượt làm
+        '404':
+          description: Không tìm thấy lượt làm thuộc tài khoản
+      security:
+      - bearer: []
+      parameters:
+      - &id002
+        name: id
+        in: path
+        required: true
+        schema: &id001
+          type: string
+          format: uuid
+  /v1/exam-attempts/{id}/answers:
+    patch:
+      summary: Ghi một lựa chọn trong thời gian làm đề
+      responses:
+        '200':
+          description: Đáp án đang lưu
+        '404':
+          description: Không tìm thấy lượt làm thuộc tài khoản
+        '409':
+          description: Lượt làm đã đóng
+        '422':
+          description: Phương án nằm ngoài đề
+      security:
+      - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - questionId
+              - optionId
+              properties:
+                questionId: *id001
+                optionId:
+                  type: string
+      parameters:
+      - *id002
+  /v1/exam-attempts/{id}/submission:
+    post:
+      summary: Nộp và chấm đề một lần
+      responses:
+        '200':
+          description: Kết quả đã chấm trước đó
+        '201':
+          description: Đã chấm và lưu
+        '404':
+          description: Không tìm thấy lượt làm thuộc tài khoản
+      security:
+      - bearer: []
+      parameters:
+      - *id002
+  /v1/exam-attempts/{id}/result:
+    get:
+      summary: Xem đáp án và kết quả đề đã nộp
+      responses:
+        '200':
+          description: Kết quả theo câu
+        '404':
+          description: Không tìm thấy lượt làm thuộc tài khoản
+        '409':
+          description: Cần nộp bài trước
+      security:
+      - bearer: []
+      parameters:
+      - *id002
   /health:
     get:
       summary: Trạng thái dịch vụ

@@ -5,6 +5,8 @@ import { setTimeout as wait } from "node:timers/promises";
 import { ACCESS_COOKIE, btlEnabled } from "./config";
 import { ApiError } from "./client";
 import type { HskUser, PageData, PkHistory } from "./types";
+import { GOOGLE_NONCE_COOKIE, googleClientId, matchesGoogleNonce } from "@/lib/auth/google";
+import { historyReview, type BtlExamReview } from "./btl-exams";
 
 const userCookie = "hsk_btl_user";
 const sessionCookie = "hsk_btl_session";
@@ -14,6 +16,7 @@ const uuid = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
 type Student = {
   id: string; email: string; firstName: string; role: string; currentHskLevel: number;
 };
+type Login = { user: Student; sessionId: string; accessToken: string };
 type Dict = Record<string, unknown>;
 
 export function btlOrigin() {
@@ -78,8 +81,15 @@ export async function btlServerData<T>(requestPath: string): Promise<T> {
   const jar = await cookies();
   const token = jar.get(ACCESS_COOKIE)?.value;
   const id = jar.get(userCookie)?.value;
-  const [path, query = ""] = requestPath.split("?", 2);
+  const [path = "", query = ""] = requestPath.split("?", 2);
   if (path === "auth/me") return await getBtlUser() as T;
+  if (/^exams(?:\/\d+)?$/.test(path)) return gateway<T>("/content/v1/" + path + (query ? "?" + query : ""), { token });
+  if (path === "learning-scores/history") return gateway<T>("/learning/v1/exam-attempts?" + query, { token });
+  const examResult = /^learning-scores\/history\/([\da-f-]+)$/i.exec(path);
+  if (examResult?.[1] && uuid.test(examResult[1])) {
+    const detail = await gateway<BtlExamReview>("/learning/v1/exam-attempts/" + examResult[1] + "/result", { token });
+    return historyReview(detail) as T;
+  }
   if (path === "game/pk/history") {
     if (!id) throw new ApiError("Vui lòng đăng nhập.", 401);
     const response = await gateway<{ items: HistoryMatch[] }>("/game/v1/matches", { token });
@@ -154,18 +164,39 @@ export async function btlHskRoute(request: NextRequest, path: string) {
   if (request.method !== "GET" && !isSameBtlOrigin(request)) return json({ message: "Nguồn yêu cầu không hợp lệ." }, 403);
   const route = request.method + " " + path;
   const token = request.cookies.get(ACCESS_COOKIE)?.value;
+  const login = (value: Login) => {
+    const response = json({ user: studentView(value.user) });
+    response.cookies.set(ACCESS_COOKIE, value.accessToken, cookieOptions);
+    response.cookies.set(userCookie, value.user.id, cookieOptions);
+    response.cookies.set(sessionCookie, value.sessionId, cookieOptions);
+    return response;
+  };
   try {
+    if (route === "POST auth/google/login") {
+      if (!googleClientId()) return json({ message: "Đăng nhập Google chưa được bật." }, 503);
+      const { idToken } = await request.json();
+      if (!matchesGoogleNonce(idToken, request.cookies.get(GOOGLE_NONCE_COOKIE)?.value))
+        return json({ message: "Phiên xác thực Google đã hết hạn.", code: "googleChallengeExpired" }, 400);
+      const value = await gateway<Login>("/identity/v1/sessions/google", { method: "POST", data: { idToken } });
+      const response = login(value);
+      response.cookies.set(GOOGLE_NONCE_COOKIE, "", { path: "/", maxAge: 0 });
+      return response;
+    }
+    if (route === "POST auth/forgot/password") {
+      const { email } = await request.json();
+      return json(await gateway("/identity/v1/password-resets", { method: "POST", data: { email } }), 202);
+    }
+    if (route === "POST auth/reset/password") {
+      const { hash, password } = await request.json();
+      await gateway("/identity/v1/password-resets", { method: "PUT", data: { hash, password } });
+      return new NextResponse(null, { status: 204 });
+    }
     if (route === "POST auth/email/login") {
       const { email, password } = await request.json();
-      const value = await gateway<{ user: Student; sessionId: string; accessToken: string }>("/identity/v1/sessions", {
+      const value = await gateway<Login>("/identity/v1/sessions", {
         method: "POST", data: { email, password },
       });
-      if (value.user.role !== "student") return json({ message: "Vui lòng dùng tài khoản học viên." }, 403);
-      const response = json({ user: studentView(value.user) });
-      response.cookies.set(ACCESS_COOKIE, value.accessToken, cookieOptions);
-      response.cookies.set(userCookie, value.user.id, cookieOptions);
-      response.cookies.set(sessionCookie, value.sessionId, cookieOptions);
-      return response;
+      return login(value);
     }
     if (route === "POST auth/email/register") {
       const { username, email, password } = await request.json();
@@ -183,6 +214,34 @@ export async function btlHskRoute(request: NextRequest, path: string) {
     if (route === "GET auth/me") {
       const user = await getBtlUser();
       return user ? json(user) : json({ message: "Phiên đã hết hạn." }, 401);
+    }
+    if (request.method === "POST" && /^btl\/exams\/\d+\/attempts$/.test(path)) {
+      return json(await gateway("/learning/v1/" + path.slice(4), { method: "POST", token, data: {} }));
+    }
+    if (request.method === "PATCH" && /^btl\/exam-attempts\/[\da-f-]+\/answers$/i.test(path)) {
+      return json(await gateway("/learning/v1/" + path.slice(4), { method: "PATCH", token, data: await request.json() }));
+    }
+    if (request.method === "POST" && /^btl\/exam-attempts\/[\da-f-]+\/submission$/i.test(path)) {
+      return json(await gateway("/learning/v1/" + path.slice(4), { method: "POST", token, data: {} }));
+    }
+    const adminResource: Record<string, string> = {
+      "POST btl/admin/topics": "topics",
+      "POST btl/admin/vocabulary": "vocabulary",
+      "POST btl/admin/questions": "question-bank",
+      "POST btl/admin/exams": "exams",
+    };
+    if (Object.hasOwn(adminResource, route)) {
+      return json(await gateway("/content/v1/" + adminResource[route], { method: "POST", token, data: await request.json() }), 201);
+    }
+    const word = /^btl\/admin\/vocabulary\/([\da-f-]+)$/i.exec(path)?.[1];
+    if (request.method === "PATCH" && word && uuid.test(word)) {
+      return json(await gateway("/content/v1/vocabulary/" + word, { method: "PATCH", token, data: await request.json() }));
+    }
+    if (route === "PATCH btl/learning/goals") {
+      return json(await gateway("/learning/v1/profiles/me/goals", { method: "PATCH", token, data: await request.json() }));
+    }
+    if (route === "POST btl/learning/check-ins") {
+      return json(await gateway("/learning/v1/check-ins", { method: "POST", token }));
     }
     if (route === "POST analytics/vocabulary-progress") {
       const { vocabularyId, action } = await request.json();

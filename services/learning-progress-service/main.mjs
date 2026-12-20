@@ -3,7 +3,9 @@ import {connect, transaction, emit} from '../common/db.mjs';
 import {broker} from '../common/broker.mjs';
 import {call, env, fail, hsk, identifier, pause, start, studyDay, text, viewer} from '../common/runtime.mjs';
 
-const db = await connect(new URL('./schema.sql',import.meta.url));
+import {examAttemptRoutes} from './exam-attempts.mjs';
+
+const db = await connect(new URL('./schema.sql',import.meta.url),[['002-attempts',new URL('./attempts.sql',import.meta.url)]]);
 async function profile(client,userId,level=1) {
   await client.query('INSERT INTO profiles(user_id,level,target) VALUES($1,$2,$2) ON CONFLICT DO NOTHING',[userId,level]);
 }
@@ -44,11 +46,13 @@ const queue=broker(db,'learning',['AccountCreated','MatchCompleted','AssessmentC
   });
 
 await start('learning',db,route=>{
+  examAttemptRoutes(route,db,profile);
   route('get','/v1/profiles/me',async req=>{
     const user=viewer(req);
     await profile(db,user.id,hsk(user.level));
     const {rows:[row]}=await db.query('SELECT * FROM profiles WHERE user_id=$1',[user.id]);
-    return {data:{userId:row.user_id,currentHskLevel:row.level,targetHskLevel:row.target,spiritStoneBalance:row.balance}};
+    const {rows:[activity]}=await db.query('SELECT count(*)::int AS days, bool_or(day=$2::date) AS today FROM checkins WHERE user_id=$1',[user.id,studyDay()]);
+    return {data:{userId:row.user_id,currentHskLevel:row.level,targetHskLevel:row.target,spiritStoneBalance:row.balance,studyDays:activity.days,checkedInToday:activity.today??false}};
   });
   route('patch','/v1/profiles/me/goals',async req=>{
     const user=viewer(req), target=hsk(req.body?.targetHskLevel);
@@ -92,11 +96,16 @@ await start('learning',db,route=>{
       referenceText:text(req.body?.referenceText,'câu mẫu',500)};
     return transaction(db,async c=>{
       await profile(c,user.id,hsk(user.level));
-      const inserted=await c.query("INSERT INTO assessed(id,user_id,status) VALUES($1,$2,'PENDING') ON CONFLICT DO NOTHING",[requestId,user.id]);
+      const inserted=await c.query("INSERT INTO assessed(id,user_id,status,reference_text) VALUES($1,$2,'PENDING',$3) ON CONFLICT DO NOTHING",[requestId,user.id,payload.referenceText]);
       if (!inserted.rowCount) fail(409,'REQUEST_EXISTS','Mã yêu cầu đã tồn tại, hãy tra cứu yêu cầu');
       await emit(c,'AssessmentRequested',payload);
       return {status:202,data:{requestId,status:'PENDING'}};
     });
+  });
+  route('get','/v1/assessment-requests',async req=>{
+    const user=viewer(req);
+    const {rows}=await db.query('SELECT id AS "requestId",status,result,created_at AS "createdAt",reference_text AS "referenceText" FROM assessed WHERE user_id=$1 ORDER BY created_at DESC,id LIMIT 30',[user.id]);
+    return {data:{items:rows}};
   });
   route('get','/v1/assessment-requests/:id',async req=>{
     const user=viewer(req);

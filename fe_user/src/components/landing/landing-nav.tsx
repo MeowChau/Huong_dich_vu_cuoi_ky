@@ -131,7 +131,7 @@ export function LandingNav({
   }, [])
 
   const isLoggedIn = authenticated
-  const supported = STUDENT_NAV.filter(item => ["/games", "/vocabulary"].includes(item.href));
+  const supported = STUDENT_NAV.filter(item => ["/games", "/vocabulary", "/exams", "/history", "/learning", "/leaderboard"].includes(item.href));
   const btlLinks = [...supported, { label: "Luyện phát âm", href: "/practice/speaking", icon: Mic }];
   const roleLinks = btlEnabled ? btlLinks : STUDENT_NAV.slice(0, 6)
   const mobileLinks = btlEnabled ? btlLinks : STUDENT_NAV
