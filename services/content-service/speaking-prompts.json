@@ -1,0 +1,329 @@
+{
+  "source": "https://api.tricehsk.id.vn/api/v1",
+  "items": [
+    {
+      "id": 1623,
+      "hskLevel": 1,
+      "setId": 96,
+      "title": "HSK 1 · Ôn từ vựng 15 · Nói (biên soạn)",
+      "hanzi": "不客气",
+      "pinyin": "bù kè qi",
+      "meaning": "không có gì"
+    },
+    {
+      "id": 1627,
+      "hskLevel": 1,
+      "setId": 96,
+      "title": "HSK 1 · Ôn từ vựng 15 · Nói (biên soạn)",
+      "hanzi": "好玩儿",
+      "pinyin": "hǎo wán r",
+      "meaning": "vui; thú vị"
+    },
+    {
+      "id": 1667,
+      "hskLevel": 1,
+      "setId": 96,
+      "title": "HSK 1 · Ôn từ vựng 15 · Nói (biên soạn)",
+      "hanzi": "面条儿",
+      "pinyin": "miàn tiáo r",
+      "meaning": "mì sợi"
+    },
+    {
+      "id": 1539,
+      "hskLevel": 1,
+      "setId": 92,
+      "title": "HSK 1 · Ôn từ vựng 14 · Nói (biên soạn)",
+      "hanzi": "没关系",
+      "pinyin": "méi guān xi",
+      "meaning": "không sao"
+    },
+    {
+      "id": 1559,
+      "hskLevel": 1,
+      "setId": 92,
+      "title": "HSK 1 · Ôn từ vựng 14 · Nói (biên soạn)",
+      "hanzi": "小学生",
+      "pinyin": "xiǎo xué shēng",
+      "meaning": "học sinh tiểu học"
+    },
+    {
+      "id": 1567,
+      "hskLevel": 1,
+      "setId": 92,
+      "title": "HSK 1 · Ôn từ vựng 14 · Nói (biên soạn)",
+      "hanzi": "中学生",
+      "pinyin": "zhōng xué shēng",
+      "meaning": "học sinh trung học"
+    },
+    {
+      "id": 1583,
+      "hskLevel": 1,
+      "setId": 92,
+      "title": "HSK 1 · Ôn từ vựng 14 · Nói (biên soạn)",
+      "hanzi": "电影院",
+      "pinyin": "diàn yǐng yuàn",
+      "meaning": "rạp chiếu phim"
+    },
+    {
+      "id": 1599,
+      "hskLevel": 1,
+      "setId": 92,
+      "title": "HSK 1 · Ôn từ vựng 14 · Nói (biên soạn)",
+      "hanzi": "星期天",
+      "pinyin": "Xīng qī tiān",
+      "meaning": "Chủ nhật"
+    },
+    {
+      "id": 1603,
+      "hskLevel": 1,
+      "setId": 92,
+      "title": "HSK 1 · Ôn từ vựng 14 · Nói (biên soạn)",
+      "hanzi": "有点儿",
+      "pinyin": "yǒu diǎn r",
+      "meaning": "hơi; có chút"
+    },
+    {
+      "id": 1611,
+      "hskLevel": 1,
+      "setId": 92,
+      "title": "HSK 1 · Ôn từ vựng 14 · Nói (biên soạn)",
+      "hanzi": "一点儿",
+      "pinyin": "yī diǎn r",
+      "meaning": "một chút"
+    },
+    {
+      "id": 1615,
+      "hskLevel": 1,
+      "setId": 92,
+      "title": "HSK 1 · Ôn từ vựng 14 · Nói (biên soạn)",
+      "hanzi": "星期日",
+      "pinyin": "Xīng qī rì",
+      "meaning": "Chủ nhật"
+    },
+    {
+      "id": 1475,
+      "hskLevel": 1,
+      "setId": 88,
+      "title": "HSK 1 · Ôn từ vựng 13 · Nói (biên soạn)",
+      "hanzi": "小朋友",
+      "pinyin": "xiǎo péng yǒu",
+      "meaning": "trẻ nhỏ"
+    },
+    {
+      "id": 7920,
+      "hskLevel": 2,
+      "setId": 338,
+      "title": "HSK 2 · Bài 14: Đón Tết một mình thật chán · Nói (biên soạn)",
+      "hanzi": "一个人",
+      "pinyin": "yí ge rén",
+      "meaning": "một mình; một người"
+    },
+    {
+      "id": 7929,
+      "hskLevel": 2,
+      "setId": 338,
+      "title": "HSK 2 · Bài 14: Đón Tết một mình thật chán · Nói (biên soạn)",
+      "hanzi": "打电话",
+      "pinyin": "dǎ diàn huà",
+      "meaning": "gọi điện thoại"
+    },
+    {
+      "id": 7931,
+      "hskLevel": 2,
+      "setId": 338,
+      "title": "HSK 2 · Bài 14: Đón Tết một mình thật chán · Nói (biên soạn)",
+      "hanzi": "没意思",
+      "pinyin": "méi yì si",
+      "meaning": "không thú vị"
+    },
+    {
+      "id": 8001,
+      "hskLevel": 2,
+      "setId": 342,
+      "title": "HSK 2 · Bài 15: Tôi muốn đến Trung Quốc một lần nữa · Nói (biên soạn)",
+      "hanzi": "中国",
+      "pinyin": "Zhōng guó",
+      "meaning": "Trung Quốc"
+    },
+    {
+      "id": 8003,
+      "hskLevel": 2,
+      "setId": 342,
+      "title": "HSK 2 · Bài 15: Tôi muốn đến Trung Quốc một lần nữa · Nói (biên soạn)",
+      "hanzi": "回来",
+      "pinyin": "huí lai",
+      "meaning": "trở lại (phía người nói)"
+    },
+    {
+      "id": 8004,
+      "hskLevel": 2,
+      "setId": 342,
+      "title": "HSK 2 · Bài 15: Tôi muốn đến Trung Quốc một lần nữa · Nói (biên soạn)",
+      "hanzi": "旅游",
+      "pinyin": "lǚ yóu",
+      "meaning": "du lịch"
+    },
+    {
+      "id": 8005,
+      "hskLevel": 2,
+      "setId": 342,
+      "title": "HSK 2 · Bài 15: Tôi muốn đến Trung Quốc một lần nữa · Nói (biên soạn)",
+      "hanzi": "飞机",
+      "pinyin": "fēi jī",
+      "meaning": "máy bay"
+    },
+    {
+      "id": 8006,
+      "hskLevel": 2,
+      "setId": 342,
+      "title": "HSK 2 · Bài 15: Tôi muốn đến Trung Quốc một lần nữa · Nói (biên soạn)",
+      "hanzi": "火车",
+      "pinyin": "huǒ chē",
+      "meaning": "tàu hỏa"
+    },
+    {
+      "id": 8007,
+      "hskLevel": 2,
+      "setId": 342,
+      "title": "HSK 2 · Bài 15: Tôi muốn đến Trung Quốc một lần nữa · Nói (biên soạn)",
+      "hanzi": "机票",
+      "pinyin": "jī piào",
+      "meaning": "vé máy bay"
+    },
+    {
+      "id": 8008,
+      "hskLevel": 2,
+      "setId": 342,
+      "title": "HSK 2 · Bài 15: Tôi muốn đến Trung Quốc một lần nữa · Nói (biên soạn)",
+      "hanzi": "朋友",
+      "pinyin": "péng you",
+      "meaning": "bạn bè"
+    },
+    {
+      "id": 8009,
+      "hskLevel": 2,
+      "setId": 342,
+      "title": "HSK 2 · Bài 15: Tôi muốn đến Trung Quốc một lần nữa · Nói (biên soạn)",
+      "hanzi": "认识",
+      "pinyin": "rèn shi",
+      "meaning": "quen biết; nhận ra"
+    },
+    {
+      "id": 8010,
+      "hskLevel": 2,
+      "setId": 342,
+      "title": "HSK 2 · Bài 15: Tôi muốn đến Trung Quốc một lần nữa · Nói (biên soạn)",
+      "hanzi": "喜欢",
+      "pinyin": "xǐ huan",
+      "meaning": "thích"
+    },
+    {
+      "id": 9369,
+      "hskLevel": 3,
+      "setId": 410,
+      "title": "HSK 3 · Bài 17: Tôi cần học hỏi nhiều từ những người nghiêm túc · Nói (biên soạn)",
+      "hanzi": "记笔记",
+      "pinyin": "jì bǐ jì",
+      "meaning": "ghi chép bài"
+    },
+    {
+      "id": 9279,
+      "hskLevel": 3,
+      "setId": 406,
+      "title": "HSK 3 · Bài 16: Tôi nghe nói có những chú gấu trúc đã đi định cư nước ngoài · Nói (biên soạn)",
+      "hanzi": "大熊猫",
+      "pinyin": "dà xióng māo",
+      "meaning": "gấu trúc lớn"
+    },
+    {
+      "id": 9280,
+      "hskLevel": 3,
+      "setId": 406,
+      "title": "HSK 3 · Bài 16: Tôi nghe nói có những chú gấu trúc đã đi định cư nước ngoài · Nói (biên soạn)",
+      "hanzi": "动物园",
+      "pinyin": "dòng wù yuán",
+      "meaning": "vườn thú"
+    },
+    {
+      "id": 9439,
+      "hskLevel": 3,
+      "setId": 414,
+      "title": "HSK 3 · Bài 18: Tôi đã học được cách gói bánh sủi cảo · Nói (biên soạn)",
+      "hanzi": "学会",
+      "pinyin": "xué huì",
+      "meaning": "học được; biết cách"
+    },
+    {
+      "id": 9441,
+      "hskLevel": 3,
+      "setId": 414,
+      "title": "HSK 3 · Bài 18: Tôi đã học được cách gói bánh sủi cảo · Nói (biên soạn)",
+      "hanzi": "饺子",
+      "pinyin": "jiǎo zi",
+      "meaning": "sủi cảo"
+    },
+    {
+      "id": 9442,
+      "hskLevel": 3,
+      "setId": 414,
+      "title": "HSK 3 · Bài 18: Tôi đã học được cách gói bánh sủi cảo · Nói (biên soạn)",
+      "hanzi": "面粉",
+      "pinyin": "miàn fěn",
+      "meaning": "bột mì"
+    },
+    {
+      "id": 9446,
+      "hskLevel": 3,
+      "setId": 414,
+      "title": "HSK 3 · Bài 18: Tôi đã học được cách gói bánh sủi cảo · Nói (biên soạn)",
+      "hanzi": "厨房",
+      "pinyin": "chú fáng",
+      "meaning": "nhà bếp"
+    },
+    {
+      "id": 9449,
+      "hskLevel": 3,
+      "setId": 414,
+      "title": "HSK 3 · Bài 18: Tôi đã học được cách gói bánh sủi cảo · Nói (biên soạn)",
+      "hanzi": "帮忙",
+      "pinyin": "bāng máng",
+      "meaning": "giúp đỡ"
+    },
+    {
+      "id": 9451,
+      "hskLevel": 3,
+      "setId": 414,
+      "title": "HSK 3 · Bài 18: Tôi đã học được cách gói bánh sủi cảo · Nói (biên soạn)",
+      "hanzi": "然后",
+      "pinyin": "rán hòu",
+      "meaning": "sau đó"
+    },
+    {
+      "id": 9452,
+      "hskLevel": 3,
+      "setId": 414,
+      "title": "HSK 3 · Bài 18: Tôi đã học được cách gói bánh sủi cảo · Nói (biên soạn)",
+      "hanzi": "最后",
+      "pinyin": "zuì hòu",
+      "meaning": "cuối cùng"
+    },
+    {
+      "id": 9453,
+      "hskLevel": 3,
+      "setId": 414,
+      "title": "HSK 3 · Bài 18: Tôi đã học được cách gói bánh sủi cảo · Nói (biên soạn)",
+      "hanzi": "一起",
+      "pinyin": "yī qǐ",
+      "meaning": "cùng nhau"
+    },
+    {
+      "id": 9455,
+      "hskLevel": 3,
+      "setId": 414,
+      "title": "HSK 3 · Bài 18: Tôi đã học được cách gói bánh sủi cảo · Nói (biên soạn)",
+      "hanzi": "好吃",
+      "pinyin": "hǎo chī",
+      "meaning": "ngon"
+    }
+  ]
+}

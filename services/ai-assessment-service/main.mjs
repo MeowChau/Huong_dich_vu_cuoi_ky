@@ -1,7 +1,7 @@
 import {connect, transaction, emit} from '../common/db.mjs';
 import {broker} from '../common/broker.mjs';
 import {call, env, fail, identifier, internal, start, text} from '../common/runtime.mjs';
-import {assessAzurePronunciation} from './azure-pronunciation.ts';
+import {assessAzurePronunciation,SpeechConfigurationError} from './azure-pronunciation.ts';
 
 const db=await connect(new URL('./schema.sql',import.meta.url));
 const queue=broker(db,'assessment',['AssessmentRequested'],async (_topic,event)=>{
@@ -45,10 +45,13 @@ async function worker() {
       if (grant.error) throw grant.error;
       const audio=await call(env('CONTENT_SERVICE_URL'),grant.path,{raw:true,timeout:3000});
       result=mode==='fixture'?{provider:'fixture',score:88,recognizedText:referenceText}:
-        await assessAzurePronunciation(audio,referenceText,env('AZURE_SPEECH_KEY'),env('AZURE_SPEECH_REGION'));
+        await assessAzurePronunciation(audio,referenceText,process.env.AZURE_SPEECH_KEY ?? '',process.env.AZURE_SPEECH_REGION ?? '');
     } catch(error) { problem=error; }
     await transaction(db,async c=>{
       if (!problem) return finish(c,job,'COMPLETED',result,'AssessmentCompleted');
+      if (problem instanceof SpeechConfigurationError) {
+        return finish(c,job,'FAILED',{code:'SPEECH_CONFIGURATION_ERROR'},'AssessmentFailed');
+      }
       const status=problem.status ?? problem.getStatus?.() ?? 500;
       const transitory=status===429 || status>=500;
       if (transitory && job.attempts<3) {
@@ -91,7 +94,7 @@ await start('assessment',db,route=>{
     internal(req);
     return transaction(db,async c=>{
       const row=await get(c,req.params.id,true);
-      if (row.status!=='FAILED' || !['PROVIDER_UNAVAILABLE','TRIES_EXHAUSTED'].includes(row.result?.code)) {
+      if (row.status!=='FAILED' || !['PROVIDER_UNAVAILABLE','TRIES_EXHAUSTED','SPEECH_CONFIGURATION_ERROR'].includes(row.result?.code)) {
         fail(409,'ASSESSMENT_NOT_RETRYABLE','Trạng thái tác vụ không cho phép thử lại');
       }
       const {rows:[updated]}=await c.query("UPDATE jobs SET status='PENDING',attempts=0,result=NULL,due_at=now(),version=version+1 WHERE id=$1 RETURNING version",[row.id]);

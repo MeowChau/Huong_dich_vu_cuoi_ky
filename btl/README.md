@@ -18,7 +18,8 @@ Dùng `docker compose up` cho lần mở tiếp theo. Sau khi cấu hình xong, 
 
 - Đăng nhập hai tài khoản học viên. Tại sảnh Game PK, bấm Ghép trận và xác nhận sẵn sàng. Người đến lượt chọn đáp án. Sau 5 lượt, hai cửa sổ hiển thị kết quả và trạng thái ghi thưởng. Game chốt tỷ số trong DB riêng rồi phát `MatchCompleted`. Learning ghi sổ qua RabbitMQ và trả `RewardApplied`.
 - Mục Từ vựng dùng thẻ gốc của Web học viên và lưu trạng thái Đã nhớ hoặc Cần ôn vào Learning. Mục Hồ sơ hiển thị tài khoản, mục tiêu và số dư.
-- Ở mục Luyện phát âm, nhập câu mẫu rồi dùng nút ghi âm của Web học viên. Giao diện chuyển bản ghi thành WAV trước khi nộp. Learning trả mã yêu cầu, AI xử lý bất đồng bộ, Learning trả kết quả sau khi worker hoàn thành. Cấu hình demo mặc định là `fixture`. Kết quả sẽ ghi `provider: fixture`. Để chấm thật, đặt `ASSESSMENT_MODE=azure`, `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` rồi tạo lại container AI. Dùng WAV PCM mono 16 kHz hợp lệ và câu mẫu khớp nội dung nói.
+- Ở mục Luyện phát âm, chọn câu theo cấp HSK hoặc tự nhập tiếng Trung. Bản nhập mẫu lấy các bài công khai từ `GET /api/v1/practice-sets?skill=SPEAKING` và `GET /api/v1/practice-sets/{id}` của API TriceHSK gốc. Content giữ bản sao câu đọc, pinyin và nghĩa. Khi chấm một câu trong kho, hệ thống đối chiếu mã câu với văn bản gốc. Learning lưu tác vụ, AI chấm và trả kết quả qua RabbitMQ. Chạy `node import-speaking-prompts.mjs` rồi build lại Content để cập nhật bộ câu.
+- Chấm thật dùng `ASSESSMENT_MODE=azure` cùng `AZURE_SPEECH_KEY` và `AZURE_SPEECH_REGION` trong `.env` của bản BTL. Khởi động lại AI bằng `docker compose up -d ai-assessment`. Tệp cấu hình được Git bỏ qua. Bản mới cài chưa có khóa dùng `ASSESSMENT_MODE=fixture` để thử quy trình và hiển thị kết quả mô phỏng.
 
 ## Kiểm thử
 
@@ -27,7 +28,7 @@ node acceptance.mjs
 node acceptance.mjs --faults
 ```
 
-Lệnh thứ hai chạy trên Compose local và dừng/tạo lại riêng container Learning. Hai ca lỗi gồm tắt Learning trước khi ghi thưởng và làm chậm consumer 5 giây. Báo cáo JSON nằm trong `evidence/local/acceptance.json`. Phần test phát âm dùng WAV sinh sẵn cho chế độ fixture. Ca xác nhận Azure cần một bản ghi giọng nói thật và cấu hình thật trên máy demo.
+Lệnh thứ hai chạy trên Compose local và dừng/tạo lại riêng container Learning. Hai ca lỗi gồm tắt Learning trước khi ghi thưởng và làm chậm consumer 5 giây. Báo cáo JSON nằm trong `evidence/local/acceptance.json`. Phần test phát âm tự tạo WAV cho chế độ `fixture`. Khi chạy với Azure, đặt `BTL_ASSESSMENT_WAV` trỏ đến WAV PCM mono 16 kHz và `BTL_ASSESSMENT_REFERENCE` là câu tiếng Trung đã đọc trong tệp.
 
 Phạm vi repo này là các luồng để nghiệm thu bài tập lớn. Backend, admin và tài liệu gốc nằm trong bản sao để đối chiếu. Tài liệu mẫu trong `../docs/huong-dich-vu/` lưu lịch sử thiết kế. Các API của bản chạy được ghi ở `openapi/`.
 

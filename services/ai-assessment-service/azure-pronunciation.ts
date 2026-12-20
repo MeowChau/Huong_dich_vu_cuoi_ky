@@ -5,6 +5,12 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 
+export class SpeechConfigurationError extends ServiceUnavailableException {
+  constructor() {
+    super('Cấu hình Azure Speech chưa hợp lệ hoặc chưa được cấp quyền.');
+  }
+}
+
 export interface PronunciationAssessment {
   provider: 'azure-speech';
   locale: 'zh-CN';
@@ -222,6 +228,7 @@ export async function assessAzurePronunciation(
   key: string,
   region: string,
 ): Promise<PronunciationAssessment> {
+  if (!key.trim() || !/^[a-z0-9]+$/.test(region)) throw new SpeechConfigurationError();
   validateRecording(audio);
   const parameters = Buffer.from(
     JSON.stringify({
@@ -263,10 +270,7 @@ export async function assessAzurePronunciation(
     throw new BadGatewayException('Không kết nối được Azure Speech.');
   }
   if (response.status === 401 || response.status === 403) {
-    // Provider credentials must never invalidate the app user's JWT session.
-    throw new ServiceUnavailableException(
-      'Azure Speech chưa xác thực được. Cần kiểm tra key, region và quyền truy cập của resource ở backend.',
-    );
+    throw new SpeechConfigurationError();
   }
   if (response.status === 429) {
     throw new ServiceUnavailableException(

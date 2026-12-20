@@ -519,6 +519,38 @@ paths:
       - *id003
       servers:
       - url: http://content:3000
+  /v1/speaking-prompts:
+    get:
+      summary: Lấy danh sách câu luyện đọc được nhập từ học liệu công khai
+      parameters:
+      - name: hskLevel
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 9
+      responses:
+        '200':
+          description: Các câu đọc có mã câu, cấp HSK, bài gốc, chữ Hán, pinyin và nghĩa
+        '422':
+          description: Cấp HSK không hợp lệ
+  /v1/speaking-prompts/{id}:
+    get:
+      summary: Lấy câu đọc theo mã gốc để xác thực văn bản chấm phát âm
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+      responses:
+        '200':
+          description: Câu luyện nói
+        '404':
+          description: Không tìm thấy câu luyện nói
+        '422':
+          description: Mã câu không hợp lệ
   /health:
     get:
       summary: Trạng thái dịch vụ

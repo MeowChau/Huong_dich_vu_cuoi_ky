@@ -3,8 +3,12 @@ import { connect, transaction } from '../common/db.mjs';
 import { start, text, hsk, identifier, viewer, internal, fail } from '../common/runtime.mjs';
 
 import {catalogRoutes,seedCatalog} from './catalog.mjs';
+import {seedSpeakingPrompts,speakingPromptRoutes} from './speaking-prompts.mjs';
 
-const db = await connect(new URL('./schema.sql',import.meta.url),[['002-catalog',new URL('./catalog.sql',import.meta.url)]]);
+const db = await connect(new URL('./schema.sql',import.meta.url),[
+  ['002-catalog',new URL('./catalog.sql',import.meta.url)],
+  ['003-speaking-prompts',new URL('./speaking-prompts.sql',import.meta.url)],
+]);
 if (process.env.DEMO_SEED === 'true') {
   const lexicon = [
     ['你好','nǐ hǎo','Xin chào'],['谢谢','xièxie','Cảm ơn'],['再见','zàijiàn','Tạm biệt'],
@@ -22,10 +26,12 @@ if (process.env.DEMO_SEED === 'true') {
     }
   });
   await seedCatalog(db);
+  await seedSpeakingPrompts(db);
 }
 
 await start('content',db,route => {
   catalogRoutes(route,db);
+  speakingPromptRoutes(route,db);
   route('get','/v1/vocabulary',async req => {
     const level = req.query.hskLevel === undefined ? null : hsk(req.query.hskLevel);
     const topic=req.query.topicId ? identifier(req.query.topicId,'chủ đề') : null;

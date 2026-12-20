@@ -127,16 +127,26 @@ async function pronounce(request: NextRequest, token: string) {
   const form = await request.formData();
   const audio = form.get("audio");
   const input = form.get("referenceText");
+  const promptId = form.get("questionId");
   if (!(audio instanceof File) || !audio.size || audio.size > 1_950_000 ||
       typeof input !== "string" || !input.trim() || input.trim().length > 500) {
     throw new ApiError("Cần tệp WAV hợp lệ và câu mẫu từ 1 đến 500 ký tự.", 422);
   }
   const signal = request.signal;
+  let referenceText = input.trim();
+  if (promptId !== null) {
+    if (typeof promptId !== "string" || !/^\d+$/.test(promptId)) throw new ApiError("Mã câu luyện nói không hợp lệ.", 422);
+    const prompt = await gateway<{ hanzi: string }>("/content/v1/speaking-prompts/" + promptId, { signal });
+    if (prompt.hanzi.normalize("NFKC") !== referenceText.normalize("NFKC")) {
+      throw new ApiError("Nội dung ghi âm không khớp câu luyện nói. Hãy tải lại bài trước khi chấm.", 422);
+    }
+    referenceText = prompt.hanzi;
+  }
   const stored = await gateway<{ id: string }>("/content/v1/audio-files", {
     method: "POST", token, data: { audioBase64: Buffer.from(await audio.arrayBuffer()).toString("base64") }, signal,
   });
   const job = await gateway<{ requestId: string }>("/learning/v1/assessment-requests", {
-    method: "POST", token, data: { audioFileId: stored.id, kind: "pronunciation", referenceText: input.trim() }, signal,
+    method: "POST", token, data: { audioFileId: stored.id, kind: "pronunciation", referenceText }, signal,
   });
   const until = Date.now() + 42000;
   while (Date.now() < until) {
@@ -150,7 +160,16 @@ async function pronounce(request: NextRequest, token: string) {
       };
       return { ...result, progressSaved: true };
     }
-    if (attempt.status === "FAILED" || attempt.status === "CANCELLED") throw new ApiError("Tác vụ chấm phát âm kết thúc với lỗi.", 503);
+    if (attempt.status === "FAILED") {
+      if (attempt.result?.code === "SPEECH_CONFIGURATION_ERROR") {
+        throw new ApiError("Azure Speech chưa được xác thực. Cần cập nhật cấu hình chấm phát âm.", 503);
+      }
+      if (attempt.result?.code === "INVALID_AUDIO") {
+        throw new ApiError("Chưa nhận diện được lời đọc. Hãy kiểm tra micro và ghi lại.", 422);
+      }
+      throw new ApiError("Dịch vụ chấm phát âm chưa phản hồi. Bạn có thể thử chấm lại.", 503);
+    }
+    if (attempt.status === "CANCELLED") throw new ApiError("Yêu cầu chấm phát âm đã hủy.", 409);
     await wait(600, undefined, { signal });
   }
   throw new ApiError("Bài đã được lưu nhưng chưa có kết quả. Mã yêu cầu: " + job.requestId, 504);

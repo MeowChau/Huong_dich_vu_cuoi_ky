@@ -8,6 +8,13 @@ const values=Object.fromEntries((await readFile(new URL('./.env',import.meta.url
   .filter(line=>line.includes('=')).map(line=>[line.slice(0,line.indexOf('=')),line.slice(line.indexOf('=')+1)]));
 const base=process.env.BTL_URL || 'http://127.0.0.1:' + (values.BTL_PORT || '18080');
 const password=values.DEMO_PASSWORD;
+const assessmentMode=process.env.ASSESSMENT_MODE || values.ASSESSMENT_MODE || 'fixture';
+const assessmentAudioPath=process.env.BTL_ASSESSMENT_WAV;
+const assessmentReference=process.env.BTL_ASSESSMENT_REFERENCE?.trim() || '你好';
+if (assessmentMode==='azure' && !assessmentAudioPath) {
+  throw new Error('Azure yêu cầu BTL_ASSESSMENT_WAV là bản WAV PCM chứa lời đọc BTL_ASSESSMENT_REFERENCE.');
+}
+const assessmentAudio=assessmentAudioPath ? (await readFile(assessmentAudioPath)).toString('base64') : wav();
 const report={startedAt:new Date().toISOString(),requests:[],faults:[],checks:{}};
 const resultDir=new URL('./evidence/local/',import.meta.url);
 function compose(args,env={}) {
@@ -70,10 +77,10 @@ async function smoke() {
   const ticket=await api('Bắt đầu ghép trận','/game/v1/matchmaking-tickets',{method:'POST',status:201,token:a.accessToken,body:{hskLevel:1}});
   await api('Từ chối ghép trận lặp','/game/v1/matchmaking-tickets',{method:'POST',status:409,token:a.accessToken,body:{hskLevel:1}});
   await api('Hủy ghép trận','/game/v1/matchmaking-tickets/'+ticket.ticketId,{method:'DELETE',status:204,token:a.accessToken});
-  const file=await api('Tải WAV lên Content','/content/v1/audio-files',{method:'POST',status:201,token:a.accessToken,body:{audioBase64:wav()}});
+  const file=await api('Tải WAV lên Content','/content/v1/audio-files',{method:'POST',status:201,token:a.accessToken,body:{audioBase64:assessmentAudio}});
   const endpoint='/learning/v1/assessment-requests';
   await api('Từ chối thiếu câu mẫu',endpoint,{method:'POST',status:422,token:a.accessToken,body:{audioFileId:file.id}});
-  const job=await api('Tạo yêu cầu phát âm',endpoint,{method:'POST',status:202,token:a.accessToken,body:{audioFileId:file.id,referenceText:'你好'}});
+  const job=await api('Tạo yêu cầu phát âm',endpoint,{method:'POST',status:202,token:a.accessToken,body:{audioFileId:file.id,referenceText:assessmentReference}});
   const completed=await until(async()=>{
     const row=await api('Đọc kết quả phát âm',endpoint+'/'+job.requestId,{token:a.accessToken,record:false});
     if(row.status==='FAILED') throw new Error('Assessment failed: '+JSON.stringify(row.result));
@@ -86,6 +93,7 @@ async function smoke() {
     job.requestId]);
   report.checks.aiInternal=JSON.parse(aiChecks.trim());
   assert.deepEqual(report.checks.aiInternal,[200,200,409,409]);
+  assert.equal(completed.result.provider,assessmentMode==='azure'?'azure-speech':'fixture');
   report.assessmentProvider=completed.result.provider;
   report.assessmentScore=completed.result.score;
   await api('Thu hồi phiên','/identity/v1/sessions/'+a.sessionId,{method:'DELETE',status:204,token:a.accessToken});
