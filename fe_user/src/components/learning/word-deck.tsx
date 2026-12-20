@@ -1,0 +1,22 @@
+"use client";
+import { useState } from "react";
+import { NavigationLink as Link } from "@/components/shell/navigation-protection";
+import { ChevronLeft, ChevronRight, Check, Brain, RotateCcw, PenLine, Volume2 } from "lucide-react";
+import { btlEnabled } from "@/lib/api/config";
+import type { DisplayWord, WordId } from "@/lib/api/types";
+import { HskBadge } from "@/components/ui/catalog-badge";
+import { handwritingHref, handwritingLessonHref } from "@/lib/hanzi-data";
+import { publicMedia } from "@/lib/api/config";
+import { PronunciationButton } from "./pronunciation-button";
+type Rating = "studied" | "remembered" | "unknown";
+export function WordDeck({ words, ratings, busy, onRate, lessonTitle, lessonTopic }: { lessonTitle?: string; lessonTopic?: string; words: DisplayWord[]; ratings: Record<string, string>; busy: WordId | null; onRate: (id: WordId, action: Rating) => void }) {
+  const [index, setIndex] = useState(0);
+  const [flipped, setFlipped] = useState(false);
+  const [audioError, setAudioError] = useState<{ wordId: WordId; message: string } | null>(null);
+  const word = words[Math.min(index, words.length - 1)];
+  if (!word) return null;
+  const audioSrc = publicMedia(word.audioUrl);
+  const error = audioError?.wordId === word.id ? audioError.message : "";
+  const move = (delta: number) => { setIndex(previous => Math.max(0, Math.min(words.length - 1, previous + delta))); setFlipped(false); setAudioError(null); };
+  return <div className="hsk-panel mx-auto flex w-full max-w-2xl flex-col gap-5">{lessonTitle && <div className="flex flex-wrap items-start justify-between gap-4"><div className="min-w-0 flex-1 basis-64"><h2 className="hsk-section-title">{lessonTitle}</h2><p className="mt-1 text-sm text-slate">{words.length} từ cùng chủ đề · Lật thẻ rồi đánh dấu mức độ ghi nhớ.</p></div>{lessonTopic && <Link href={handwritingLessonHref(lessonTopic, word.hskLevel)} className="hsk-button w-full justify-center sm:w-auto"><PenLine size={17} aria-hidden="true" />Luyện viết cả bài</Link>}</div>}<div className="flex items-center justify-between gap-3"><HskBadge level={word.hskLevel} /><span className="text-xs text-slate">Thẻ {index + 1} / {words.length} trong bài học</span></div><div className="relative"><button type="button" onClick={() => setFlipped(!flipped)} aria-label={flipped ? "Xem lại chữ Hán" : "Lật thẻ để xem nghĩa"} aria-pressed={flipped} className="flex min-h-56 w-full flex-col items-center justify-center gap-4 rounded-xl border border-mist bg-brand/5 px-14 py-8 text-center transition hover:border-brand">{flipped ? <p className="text-base leading-8 text-ink">{word.meaning}</p> : <><p className="hsk-hanzi text-ink" lang="zh-CN">{word.hanzi}</p><p className="text-lg text-brand">{word.pinyin}</p></>}<span className="text-xs text-slate-soft">{flipped ? "Bấm để xem chữ Hán" : "Bấm để xem nghĩa"}</span></button><div className="absolute right-3 top-3">{audioSrc ? <PronunciationButton key={word.id + ":" + audioSrc} src={audioSrc} onErrorChange={message => setAudioError({ wordId: word.id, message })} /> : <button type="button" disabled aria-label="Âm thanh mẫu chưa sẵn sàng" title="Âm thanh mẫu chưa sẵn sàng" className="inline-flex h-11 w-11 items-center justify-center rounded-full text-slate-soft opacity-40"><Volume2 size={21} aria-hidden="true" /></button>}</div></div>{error && <p role="alert" className="text-center text-sm leading-6 text-danger">{error}</p>}{typeof word.id === "number" && <Link href={handwritingHref({ ...word, id: word.id })} className="hsk-button-secondary self-center"><PenLine size={16} />Luyện viết chữ này</Link>}<div className="flex flex-wrap justify-center gap-2">{([["studied", "Đã học", Check], ["remembered", "Đã nhớ", Brain], ["unknown", "Cần ôn", RotateCcw]] as const).filter(([action]) => !btlEnabled || action !== "studied").map(([action, label, Icon]) => <button key={action} type="button" disabled={busy !== null} aria-pressed={ratings[word.id] === action} onClick={() => onRate(word.id, action)} className={ratings[word.id] === action ? "hsk-button" : "hsk-button-secondary"}><Icon size={16} />{busy === word.id ? "Đang lưu…" : label}</button>)}</div><div className="flex items-center justify-between gap-3"><button type="button" className="hsk-button-secondary" disabled={index === 0} onClick={() => move(-1)}><ChevronLeft size={16} />Từ trước</button><button type="button" className="hsk-button-secondary" disabled={index >= words.length - 1} onClick={() => move(1)}>Từ tiếp theo<ChevronRight size={16} /></button></div></div>;
+}

@@ -45,8 +45,26 @@ server {
     proxy_set_header X-Request-ID $request_id;
     proxy_read_timeout 75s;
   }
+  location /btl-demo/ {
+    alias /usr/share/nginx/html/;
+    index index.html;
+  }
+  location = /api/pk {
+    set $student_upstream ${STUDENT_WEB_URL};
+    proxy_pass $student_upstream;
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-Host $http_host;
+    proxy_buffering off;
+    proxy_cache off;
+    proxy_read_timeout 90s;
+  }
   location / {
-    root /usr/share/nginx/html;
-    try_files $uri $uri/ =404;
+    set $student_upstream ${STUDENT_WEB_URL};
+    proxy_pass $student_upstream;
+    proxy_set_header Host $http_host;
+    proxy_set_header X-Forwarded-Host $http_host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_read_timeout 55s;
   }
 }

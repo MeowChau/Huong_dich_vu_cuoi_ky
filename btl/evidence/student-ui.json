@@ -1,0 +1,51 @@
+{
+  "startedAt": "2026-12-20T11:26:15.648Z",
+  "origin": "http://127.0.0.1:18080",
+  "checks": [
+    {
+      "name": "Login on the existing Next.js UI",
+      "users": 2,
+      "page": "/games"
+    },
+    {
+      "name": "Registration through the original form",
+      "page": "/register"
+    },
+    {
+      "name": "Vocabulary rating persisted after reload",
+      "page": "/vocabulary"
+    },
+    {
+      "name": "PK over SSE on the original student UI, Learning stopped and restored",
+      "pages": 2,
+      "turns": [
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "pending": true,
+      "applied": true
+    },
+    {
+      "name": "Finished match is visible in history",
+      "page": "/games"
+    },
+    {
+      "name": "Existing microphone controls submit an assessment through Gateway",
+      "page": "/practice/speaking",
+      "provider": "fixture"
+    },
+    {
+      "name": "Profile displays balance from Learning",
+      "page": "/profile"
+    },
+    {
+      "name": "Logging out removes access to authenticated routes",
+      "page": "/games",
+      "redirected": true
+    }
+  ],
+  "passed": true
+}

@@ -18,12 +18,17 @@ function publicMatch(row) {
   const active=state.questions[state.turn];
   return { roomId:row.id, matchId:row.id, hskLevel:row.level, stage:row.stage, deadline:Number(row.deadline),
     userIds:row.users, activeUserId:row.users[state.turn % 2], readyUserIds:state.ready, revision:state.revision, turnIndex:state.turn,
-    scores:row.users.map(id=>({id,userId:id,score:state.scores[id],combo:state.combos[id]})),
+    serverNow:Date.now(), questionCount:state.questions.length,
+    players:row.users.map((id,index)=>({id,name:state.names?.[id] || 'Học viên '+(index+1),photoUrl:null,hskLevel:row.level})),
+    scores:row.users.map((id,index)=>({id,userId:id,score:state.scores[id],combo:state.combos[id],
+      correctCount:state.correctCounts?.[id] ?? 0,totalQuestions:Math.floor((state.questions.length+1-index)/2)})),
     question: ['question','reveal'].includes(row.stage)&&active ? {
       id:active.id,prompt:active.prompt,options:active.options,
       ...(row.stage==='reveal'?{correctOptionId:active.answer}:{})
     }:null,
-    ...(row.stage==='finished'?{winnerId:state.winnerId,rewards:state.rewards,completedAt:state.completedAt}:{})
+    ...(row.stage==='reveal'?{lastAnswer:state.lastAnswer}:{}),
+    ...(row.stage==='finished'?{winnerId:state.winnerId,rewards:state.rewards,completedAt:state.completedAt,
+      reason:state.reason ?? 'completed', durationInSeconds:state.startedAt ? Math.floor((Date.parse(state.completedAt)-state.startedAt)/1000) : 0}:{})
   };
 }
 function broadcast(event,row) {
@@ -52,7 +57,10 @@ async function findMatch(user,requestedLevel) {
     const {rows:[duplicate]}=await c.query("SELECT id FROM tickets WHERE user_id=$1 AND status='WAITING'",[user.id]);
     if (duplicate) fail(409,'ALREADY_QUEUED','Học viên đang ghép trận');
     const {rows:[ticket]}=await c.query("INSERT INTO tickets(id,user_id,level,status) VALUES($1,$2,$3,'WAITING') RETURNING id,level,created_at",[randomUUID(),user.id,level]);
-    await redis.zadd('matchmaking:'+level,Date.parse(ticket.created_at),ticket.id);
+    const queueKey='matchmaking:'+level;
+    await redis.zremrangebyscore(queueKey,'-inf',Date.now()-45000);
+    await redis.zadd(queueKey,Date.parse(ticket.created_at),ticket.id);
+    if (user.name) await redis.set('pk:label:'+ticket.id,user.name,'EX',90);
     try {
       await c.query('SELECT pg_advisory_xact_lock($1,$2)',[510,level]);
       const {rows:waiting}=await c.query("SELECT id,user_id FROM tickets WHERE level=$1 AND status='WAITING' AND created_at>=now()-interval '45 seconds' ORDER BY created_at,id LIMIT 2 FOR UPDATE",[level]);
@@ -62,8 +70,10 @@ async function findMatch(user,requestedLevel) {
       const {questions}=await call(env('CONTENT_SERVICE_URL'),'/internal/v1/question-batches?hskLevel='+level);
       if (!Array.isArray(questions) || questions.length<5) fail(503,'CONTENT_BATCH_UNAVAILABLE','Chưa lấy đủ câu hỏi cho trận');
       const users=waiting.map(item=>item.user_id), blank=()=>Object.fromEntries(users.map(id=>[id,0]));
+      const labels=await redis.mget(...waiting.map(item=>'pk:label:'+item.id));
+      const names=Object.fromEntries(users.map((id,index)=>[id,labels[index]]));
       const row={id:randomUUID(),level,users,stage:'waiting',deadline:Date.now()+60000,
-        state:{revision:1,ready:[],questions,turn:0,answers:{},scores:blank(),combos:blank(),submissions:blank()}};
+        state:{revision:1,ready:[],questions,names,turn:0,answers:{},scores:blank(),correctCounts:blank(),combos:blank(),submissions:blank()}};
       await c.query('INSERT INTO matches(id,level,users,stage,state,deadline) VALUES($1,$2,$3,$4,$5,$6)',
         [row.id,level,users,row.stage,JSON.stringify(row.state),row.deadline]);
       await c.query("UPDATE tickets SET status='MATCHED',match_id=$2 WHERE id=ANY($1::uuid[])",[waiting.map(item=>item.id),row.id]);
@@ -86,7 +96,8 @@ async function ready(userId,id) {
     if(!match.state.ready.includes(userId)) match.state.ready.push(userId);
     if(match.state.ready.length===2) {
       match.stage='question';
-      match.deadline=Date.now()+TURN_MS;
+      match.state.startedAt=Date.now();
+      match.deadline=match.state.startedAt+TURN_MS;
     }
     return update(c,match);
   });
@@ -101,6 +112,10 @@ function reveal(row,now) {
   const scored = scoreAnswer(answer?.optionId===correct, state.combos[id], Number(row.deadline)-(answer?.at ?? now));
   state.scores[id] += scored.points;
   state.combos[id] = scored.combo;
+  state.correctCounts ??= Object.fromEntries(row.users.map(userId=>[userId,0]));
+  if (answer?.optionId===correct) state.correctCounts[id]++;
+  state.lastAnswer = {userId:id,questionId:state.questions[state.turn].id,optionId:answer?.optionId ?? null,
+    correct:answer?.optionId===correct,correctOptionId:correct};
   row.stage='reveal';
   row.deadline=now+REVEAL_MS;
 }
@@ -122,6 +137,34 @@ async function answer(userId,id,input) {
   if(outcome.stage==='reveal') broadcast('answer_result',outcome);
   return {accepted:true,revision:outcome.state.revision};
 }
+async function cancelMatch(user,id) {
+  const outcome=await transaction(db,async client=>{
+    const active=id ? await matchFor(client,id,user.id,true) : (await client.query(
+      "SELECT * FROM matches WHERE users @> ARRAY[$1::uuid] AND stage IN ('waiting','question','reveal') ORDER BY updated_at DESC LIMIT 1 FOR UPDATE",[user.id])).rows[0];
+    if (!active) {
+      const result=await client.query("UPDATE tickets SET status='CANCELLED' WHERE user_id=$1 AND status='WAITING' RETURNING id,level",[user.id]);
+      return {tickets:result.rows};
+    }
+    if (active.stage==='cancelled') return {};
+    if (active.stage==='finished') return {row:active};
+    if (active.stage==='waiting') {
+      active.stage='cancelled';
+      await update(client,active);
+      return {row:active,event:'match_cancelled'};
+    }
+    active.stage='finished';
+    active.state.winnerId=active.users.find(id=>id!==user.id);
+    active.state.reason='forfeit';
+    active.state.completedAt=new Date().toISOString();
+    active.state.rewards=active.users.map(userId=>({userId,status:'NOT_ELIGIBLE',spiritStonesAwarded:0}));
+    await update(client,active);
+    return {row:active,event:'game_finished'};
+  });
+  if (outcome.event) broadcast(outcome.event,outcome.row);
+  if (outcome.tickets) await Promise.all(outcome.tickets.map(item=>redis.zrem('matchmaking:'+item.level,item.id).catch(()=>{})));
+  return outcome.row?.stage==='finished'?{result:publicMatch(outcome.row)}:{};
+}
+
 let ticking=false;
 async function tick() {
   if (ticking) return;
@@ -222,12 +265,32 @@ await start('game',db,route=>{
     socketServer.on('connection',socket=>{
       const user=socket.data.user;
       socket.join('user:'+user.id);
-      socket.emit('pk_connected',{userId:user.id,hskLevel:user.level});
+      const presence=()=>new Set([...socketServer.sockets.values()].filter(peer=>peer.data.user.level===user.level).map(peer=>peer.data.user.id)).size;
+      socket.emit('pk_connected',{userId:user.id,hskLevel:user.level,count:presence()});
+      socket.join('level:'+user.level);
+      socketServer.to('level:'+user.level).emit('online_count_update',{hskLevel:user.level,count:presence()});
+      socket.on('disconnect',()=>socketServer.to('level:'+user.level).emit('online_count_update',{hskLevel:user.level,count:presence()}));
       const use=(event,handler)=>socket.on(event,async (body,ack)=>{
         try {const value=await handler(body??{});if(typeof ack==='function') ack({ok:true,...value});}
         catch(error){if(typeof ack==='function') ack({ok:false,code:error.code,message:error.message});}
       });
-      use('find_match',body=>findMatch(user,body.hskLevel));
+      use('find_match',async body=>{
+        if (body.roomId) {
+          const row=await matchFor(db,body.roomId,user.id);
+          if (row.stage==='cancelled') broadcast('match_cancelled',row);
+          else if (row.stage==='finished') {
+            broadcast('game_finished',row);
+          } else {
+            broadcast('match_found',row);
+            if (row.stage==='question') broadcast('turn_changed',row);
+            if (row.stage==='reveal') broadcast('answer_result',row);
+          }
+          return {};
+        }
+        if (body.hskLevel!==undefined && hsk(body.hskLevel)!==user.level) fail(403,'HSK_LEVEL_MISMATCH','Hãy ghép trận theo trình độ hiện tại');
+        return findMatch(user,body.hskLevel);
+      });
+      use('cancel_match',body=>cancelMatch(user,body.roomId));
       use('player_ready',async body=>({match:await ready(user.id,body.roomId)}));
       use('submit_answer',body=>answer(user.id,body.roomId,body));
     });

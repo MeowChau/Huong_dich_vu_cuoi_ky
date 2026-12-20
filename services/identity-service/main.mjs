@@ -55,7 +55,7 @@ await start('identity',db,route => {
     if (!check(body?.password,row?.password ?? placeholder) || !row) fail(401,'INVALID_LOGIN','Thông tin đăng nhập không hợp lệ');
     const sid = randomUUID();
     await db.query("INSERT INTO sessions VALUES($1,$2,now()+interval '30 minutes')",[sid,row.id]);
-    const accessToken = jwt.sign({sid,role:row.role,level:row.level},key,{
+    const accessToken = jwt.sign({sid,role:row.role,level:row.level,name:row.first_name},key,{
       subject:row.id,algorithm:'RS256',expiresIn:'30m',issuer:'tricehsk-identity',audience:'tricehsk-web'
     });
     return {data:{sessionId:sid,accessToken,user:publicUser(row)}};
