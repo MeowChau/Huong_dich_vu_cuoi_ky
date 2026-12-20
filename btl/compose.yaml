@@ -1,0 +1,235 @@
+name: tricehsk-btl
+x-app: &app
+  restart: unless-stopped
+  init: true
+  healthcheck:
+    test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+    interval: 3s
+    timeout: 3s
+    retries: 30
+x-env: &env
+  PORT: "3000"
+  DB_PORT: "5432"
+  INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?Run setup first}
+  JWT_PUBLIC_KEY_PATH: /run/keys/public.pem
+  CONTENT_SERVICE_URL: http://content:3000
+  HTTP_READ_TIMEOUT_MS: "800"
+  AMQP_URL: amqp://btl:${RABBITMQ_PASSWORD:?Run setup first}@rabbitmq:5672
+  DEMO_SEED: "true"
+  DEMO_FAULTS: "true"
+services:
+  gateway:
+    image: nginx:alpine
+    ports:
+      - "127.0.0.1:${BTL_PORT:-18080}:8080"
+    volumes:
+      - ./gateway.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./web:/usr/share/nginx/html:ro
+    environment:
+      IDENTITY_SERVICE_URL: http://identity:3000
+      CONTENT_SERVICE_URL: http://content:3000
+      LEARNING_SERVICE_URL: http://learning-progress:3000
+      GAME_SERVICE_URL: http://realtime-game:3000
+      AI_SERVICE_URL: http://ai-assessment:3000
+    depends_on:
+      identity:
+        condition: service_healthy
+      content:
+        condition: service_healthy
+      learning-progress:
+        condition: service_healthy
+      realtime-game:
+        condition: service_healthy
+      ai-assessment:
+        condition: service_healthy
+  rabbitmq:
+    image: rabbitmq:4-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: btl
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Run setup first}
+    volumes:
+      - broker-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  identity-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: identity
+      POSTGRES_USER: identity_owner
+      POSTGRES_PASSWORD: ${IDENTITY_DB_PASSWORD:?Run setup first}
+    volumes:
+      - identity-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "identity_owner", "-d", "identity"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  identity:
+    <<: *app
+    build:
+      context: ../services
+      dockerfile: identity-service/Dockerfile
+    environment:
+      <<: *env
+      DB_HOST: identity-db
+      DB_NAME: identity
+      DB_USER: identity_owner
+      DB_PASSWORD: ${IDENTITY_DB_PASSWORD:?Run setup first}
+      JWT_PRIVATE_KEY_PATH: /run/keys/private.pem
+      DEMO_PASSWORD: ${DEMO_PASSWORD:?Run setup first}
+    volumes:
+      - ./keys/public.pem:/run/keys/public.pem:ro
+      - ./keys/private.pem:/run/keys/private.pem:ro
+    depends_on:
+      identity-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+  content-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: content
+      POSTGRES_USER: content_owner
+      POSTGRES_PASSWORD: ${CONTENT_DB_PASSWORD:?Run setup first}
+    volumes:
+      - content-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "content_owner", "-d", "content"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  content:
+    <<: *app
+    build:
+      context: ../services
+      dockerfile: content-service/Dockerfile
+    environment:
+      <<: *env
+      DB_HOST: content-db
+      DB_NAME: content
+      DB_USER: content_owner
+      DB_PASSWORD: ${CONTENT_DB_PASSWORD:?Run setup first}
+    volumes:
+      - ./keys/public.pem:/run/keys/public.pem:ro
+    depends_on:
+      content-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+  learning-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: learning
+      POSTGRES_USER: learning_owner
+      POSTGRES_PASSWORD: ${LEARNING_DB_PASSWORD:?Run setup first}
+    volumes:
+      - learning-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "learning_owner", "-d", "learning"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  learning-progress:
+    <<: *app
+    build:
+      context: ../services
+      dockerfile: learning-progress-service/Dockerfile
+    environment:
+      <<: *env
+      DB_HOST: learning-db
+      DB_NAME: learning
+      DB_USER: learning_owner
+      DB_PASSWORD: ${LEARNING_DB_PASSWORD:?Run setup first}
+      LEARNING_REWARD_DELAY_MS: ${LEARNING_REWARD_DELAY_MS:-0}
+    volumes:
+      - ./keys/public.pem:/run/keys/public.pem:ro
+    depends_on:
+      learning-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+  game-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: game
+      POSTGRES_USER: game_owner
+      POSTGRES_PASSWORD: ${GAME_DB_PASSWORD:?Run setup first}
+    volumes:
+      - game-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "game_owner", "-d", "game"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  realtime-game:
+    <<: *app
+    build:
+      context: ../services
+      dockerfile: realtime-game-service/Dockerfile
+    environment:
+      <<: *env
+      DB_HOST: game-db
+      DB_NAME: game
+      DB_USER: game_owner
+      DB_PASSWORD: ${GAME_DB_PASSWORD:?Run setup first}
+      REDIS_URL: redis://redis:6379
+    volumes:
+      - ./keys/public.pem:/run/keys/public.pem:ro
+    depends_on:
+      game-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+  assessment-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: assessment
+      POSTGRES_USER: assessment_owner
+      POSTGRES_PASSWORD: ${ASSESSMENT_DB_PASSWORD:?Run setup first}
+    volumes:
+      - assessment-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "assessment_owner", "-d", "assessment"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  ai-assessment:
+    <<: *app
+    build:
+      context: ../services
+      dockerfile: ai-assessment-service/Dockerfile
+    environment:
+      <<: *env
+      DB_HOST: assessment-db
+      DB_NAME: assessment
+      DB_USER: assessment_owner
+      DB_PASSWORD: ${ASSESSMENT_DB_PASSWORD:?Run setup first}
+      ASSESSMENT_MODE: ${ASSESSMENT_MODE:-fixture}
+      AZURE_SPEECH_KEY: ${AZURE_SPEECH_KEY:-}
+      AZURE_SPEECH_REGION: ${AZURE_SPEECH_REGION:-}
+    volumes:
+      - ./keys/public.pem:/run/keys/public.pem:ro
+    depends_on:
+      assessment-db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+volumes:
+  broker-data:
+  identity-data:
+  content-data:
+  learning-data:
+  game-data:
+  assessment-data:

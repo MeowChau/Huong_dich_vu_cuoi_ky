@@ -1,0 +1,308 @@
+openapi: 3.0.3
+info:
+  title: TriceHSK BTL — content
+  version: 1.0.0
+servers:
+- url: http://localhost:18080/content
+paths:
+  /v1/vocabulary:
+    get:
+      summary: Danh sách từ vựng theo HSK
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+        '422':
+          description: Danh sách từ vựng theo HSK — yêu cầu bị từ chối
+        '503':
+          description: Không thể kết nối tới phụ thuộc
+        '504':
+          description: Hết hạn chờ phụ thuộc
+      parameters:
+      - name: hskLevel
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 9
+    post:
+      summary: Lưu từ vựng
+      responses:
+        '201':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+        '409':
+          description: Lưu từ vựng — yêu cầu bị từ chối
+        '503':
+          description: Không thể kết nối tới phụ thuộc
+        '504':
+          description: Hết hạn chờ phụ thuộc
+      security:
+      - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                hanzi:
+                  type: string
+                pinyin:
+                  type: string
+                meaning:
+                  type: string
+                hskLevel:
+                  type: integer
+              required:
+              - hanzi
+              - pinyin
+              - meaning
+              - hskLevel
+            example:
+              hanzi: 朋友
+              pinyin: péngyou
+              meaning: Bạn bè
+              hskLevel: 1
+  /v1/questions/{id}:
+    get:
+      summary: Câu hỏi công khai
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+        '404':
+          description: Câu hỏi công khai — yêu cầu bị từ chối
+        '503':
+          description: Không thể kết nối tới phụ thuộc
+        '504':
+          description: Hết hạn chờ phụ thuộc
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /v1/practice-sets:
+    post:
+      summary: Tạo bộ luyện. Từ chối câu hỏi bị lặp
+      responses:
+        '201':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+        '422':
+          description: Tạo bộ luyện. Từ chối câu hỏi bị lặp — yêu cầu bị từ chối
+        '503':
+          description: Không thể kết nối tới phụ thuộc
+        '504':
+          description: Hết hạn chờ phụ thuộc
+      security:
+      - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                title:
+                  type: string
+                questionIds:
+                  type: array
+                  items:
+                    type: string
+              required:
+              - title
+              - questionIds
+            example:
+              title: Bộ luyện thử
+              questionIds:
+              - f113e320-7c04-4c30-a88c-000000000001
+  /v1/audio-files:
+    post:
+      summary: Lưu tệp WAV của học viên
+      responses:
+        '201':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+        '422':
+          description: Lưu tệp WAV của học viên — yêu cầu bị từ chối
+        '503':
+          description: Không thể kết nối tới phụ thuộc
+        '504':
+          description: Hết hạn chờ phụ thuộc
+      security:
+      - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                audioBase64:
+                  type: string
+              required:
+              - audioBase64
+            example:
+              audioBase64: UklGRg==
+  /internal/v1/question-batches:
+    get:
+      summary: Lấy bộ câu hỏi riêng cho Game
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+        '409':
+          description: Lấy bộ câu hỏi riêng cho Game — yêu cầu bị từ chối
+        '503':
+          description: Không thể kết nối tới phụ thuộc
+        '504':
+          description: Hết hạn chờ phụ thuộc
+      servers:
+      - url: http://content:3000
+      security:
+      - internal: []
+      parameters:
+      - name: hskLevel
+        in: query
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 9
+  /internal/v1/vocabulary/{id}:
+    get:
+      summary: Kiểm tra mã từ vựng
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+        '404':
+          description: Kiểm tra mã từ vựng — yêu cầu bị từ chối
+        '503':
+          description: Không thể kết nối tới phụ thuộc
+        '504':
+          description: Hết hạn chờ phụ thuộc
+      servers:
+      - url: http://content:3000
+      security:
+      - internal: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /internal/v1/files/{id}/read-grants:
+    post:
+      summary: Cấp quyền đọc bản ghi ngắn hạn
+      responses:
+        '201':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+        '404':
+          description: Cấp quyền đọc bản ghi ngắn hạn — yêu cầu bị từ chối
+        '503':
+          description: Không thể kết nối tới phụ thuộc
+        '504':
+          description: Hết hạn chờ phụ thuộc
+      servers:
+      - url: http://content:3000
+      security:
+      - internal: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userId:
+                  type: string
+              required:
+              - userId
+            example:
+              userId: 00000000-0000-4000-8000-000000000001
+  /internal/v1/audio-grants/{id}:
+    get:
+      summary: Tải bản ghi theo quyền được cấp
+      responses:
+        '200':
+          description: Thành công
+          content:
+            audio/wav:
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: Tải bản ghi theo quyền được cấp — yêu cầu bị từ chối
+        '503':
+          description: Không thể kết nối tới phụ thuộc
+        '504':
+          description: Hết hạn chờ phụ thuộc
+      servers:
+      - url: http://content:3000
+      security:
+      - internal: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /health:
+    get:
+      summary: Trạng thái dịch vụ
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+        '503':
+          description: Trạng thái dịch vụ — yêu cầu bị từ chối
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+    internal:
+      type: http
+      scheme: bearer

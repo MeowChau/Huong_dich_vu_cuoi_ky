@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TriceHSK · Bài tập lớn</title>
+<link rel="stylesheet" href="/demo.css">
+<script defer src="/socket.io/socket.io.js"></script><script defer src="/demo.js"></script>
+</head>
+<body>
+<main>
+<h1>TriceHSK</h1>
+<section>
+<h2>Đăng nhập</h2>
+<form id="login"><label>Email <input name="email" type="email" value="chau@demo.test" required></label><label>Mật khẩu <input name="password" type="password" required></label><button>Đăng nhập</button></form>
+<p id="profile" role="status"></p>
+</section>
+<section>
+<h2>Thi đấu PK</h2>
+<div class="row"><button id="match">Ghép trận HSK 1</button><button id="ready" disabled>Sẵn sàng</button></div>
+<p id="room" role="status">Chưa có trận</p>
+<p id="question"></p><div id="choices" class="row"></div>
+<pre id="scores" aria-label="Tỷ số và thưởng"></pre>
+</section>
+<section>
+<h2>Chấm phát âm</h2>
+<form id="assessment"><label>Câu mẫu <input name="reference" value="你好" required></label><label>Bản ghi WAV <input name="audio" type="file" accept=".wav,audio/wav" required></label><button>Nộp bản ghi</button></form>
+<pre id="speech" aria-label="Kết quả phát âm"></pre>
+</section>
+<p id="error" role="alert"></p>
+</main>
+</body>
+</html>

@@ -1,0 +1,418 @@
+{
+  "startedAt": "2026-12-20T03:28:26.872Z",
+  "requests": [
+    {
+      "name": "Health identity",
+      "path": "/identity/health",
+      "method": "GET",
+      "expected": 200,
+      "status": 200,
+      "elapsedMs": 41
+    },
+    {
+      "name": "Health content",
+      "path": "/content/health",
+      "method": "GET",
+      "expected": 200,
+      "status": 200,
+      "elapsedMs": 10
+    },
+    {
+      "name": "Health learning",
+      "path": "/learning/health",
+      "method": "GET",
+      "expected": 200,
+      "status": 200,
+      "elapsedMs": 6
+    },
+    {
+      "name": "Health game",
+      "path": "/game/health",
+      "method": "GET",
+      "expected": 200,
+      "status": 200,
+      "elapsedMs": 6
+    },
+    {
+      "name": "Health assessment",
+      "path": "/assessment/health",
+      "method": "GET",
+      "expected": 200,
+      "status": 200,
+      "elapsedMs": 5
+    },
+    {
+      "name": "Health ",
+      "path": "/health",
+      "method": "GET",
+      "expected": 200,
+      "status": 200,
+      "elapsedMs": 3
+    },
+    {
+      "name": "Đăng ký học viên",
+      "path": "/identity/v1/users",
+      "method": "POST",
+      "expected": 201,
+      "status": 201,
+      "elapsedMs": 43
+    },
+    {
+      "name": "Từ chối email trùng",
+      "path": "/identity/v1/users",
+      "method": "POST",
+      "expected": 422,
+      "status": 422,
+      "elapsedMs": 40
+    },
+    {
+      "name": "Đăng nhập smoke-24fd55f4-d049-4b1b-9916-f0a054980cd6@example.test",
+      "path": "/identity/v1/sessions",
+      "method": "POST",
+      "expected": 201,
+      "status": 201,
+      "elapsedMs": 41
+    },
+    {
+      "name": "Đăng nhập admin@demo.test",
+      "path": "/identity/v1/sessions",
+      "method": "POST",
+      "expected": 201,
+      "status": 201,
+      "elapsedMs": 42
+    },
+    {
+      "name": "Hồ sơ tài khoản",
+      "path": "/identity/v1/users/4eb30516-39f0-48c0-a976-1728ac634118",
+      "method": "GET",
+      "expected": 200,
+      "status": 200,
+      "elapsedMs": 7
+    },
+    {
+      "name": "Danh sách từ vựng",
+      "path": "/content/v1/vocabulary",
+      "method": "GET",
+      "expected": 200,
+      "status": 200,
+      "elapsedMs": 5
+    },
+    {
+      "name": "Câu hỏi công khai",
+      "path": "/content/v1/questions/f113e320-7c04-4c30-a88c-000000000001",
+      "method": "GET",
+      "expected": 200,
+      "status": 200,
+      "elapsedMs": 5
+    },
+    {
+      "name": "Từ chối bộ luyện có câu hỏi lặp",
+      "path": "/content/v1/practice-sets",
+      "method": "POST",
+      "expected": 422,
+      "status": 422,
+      "elapsedMs": 5
+    },
+    {
+      "name": "Đọc tiến độ cá nhân",
+      "path": "/learning/v1/profiles/me",
+      "method": "GET",
+      "expected": 200,
+      "status": 200,
+      "elapsedMs": 7
+    },
+    {
+      "name": "Mục tiêu HSK sai",
+      "path": "/learning/v1/profiles/me/goals",
+      "method": "PATCH",
+      "expected": 422,
+      "status": 422,
+      "elapsedMs": 5
+    },
+    {
+      "name": "Lưu từ cần ôn",
+      "path": "/learning/v1/vocabulary-progress",
+      "method": "POST",
+      "expected": 201,
+      "status": 201,
+      "elapsedMs": 12
+    },
+    {
+      "name": "Bắt đầu ghép trận",
+      "path": "/game/v1/matchmaking-tickets",
+      "method": "POST",
+      "expected": 201,
+      "status": 201,
+      "elapsedMs": 9
+    },
+    {
+      "name": "Từ chối ghép trận lặp",
+      "path": "/game/v1/matchmaking-tickets",
+      "method": "POST",
+      "expected": 409,
+      "status": 409,
+      "elapsedMs": 8
+    },
+    {
+      "name": "Hủy ghép trận",
+      "path": "/game/v1/matchmaking-tickets/d9a7c074-3326-4445-aa00-8d7415a5f128",
+      "method": "DELETE",
+      "expected": 204,
+      "status": 204,
+      "elapsedMs": 5
+    },
+    {
+      "name": "Tải WAV lên Content",
+      "path": "/content/v1/audio-files",
+      "method": "POST",
+      "expected": 201,
+      "status": 201,
+      "elapsedMs": 10
+    },
+    {
+      "name": "Từ chối thiếu câu mẫu",
+      "path": "/learning/v1/assessment-requests",
+      "method": "POST",
+      "expected": 422,
+      "status": 422,
+      "elapsedMs": 5
+    },
+    {
+      "name": "Tạo yêu cầu phát âm",
+      "path": "/learning/v1/assessment-requests",
+      "method": "POST",
+      "expected": 202,
+      "status": 202,
+      "elapsedMs": 8
+    },
+    {
+      "name": "Thu hồi phiên",
+      "path": "/identity/v1/sessions/184bc4da-522c-4710-bc98-43319e9234c9",
+      "method": "DELETE",
+      "expected": 204,
+      "status": 204,
+      "elapsedMs": 6
+    },
+    {
+      "name": "Phiên thu hồi bị chặn tại Identity",
+      "path": "/identity/v1/users/4eb30516-39f0-48c0-a976-1728ac634118",
+      "method": "GET",
+      "expected": 401,
+      "status": 401,
+      "elapsedMs": 6
+    },
+    {
+      "name": "Đăng nhập pk-8f6ccc3a-f27d-4ae1-a4bd-6c7a66b25adb@example.test",
+      "path": "/identity/v1/sessions",
+      "method": "POST",
+      "expected": 201,
+      "status": 201,
+      "elapsedMs": 74
+    },
+    {
+      "name": "Đăng nhập pk-5b0115f6-af56-4dff-b9d9-a76d404b8f17@example.test",
+      "path": "/identity/v1/sessions",
+      "method": "POST",
+      "expected": 201,
+      "status": 201,
+      "elapsedMs": 46
+    },
+    {
+      "name": "Sai người trả lời",
+      "path": "/game/v1/matches/664ceefe-9aa1-4bef-99c8-c73b857a2999/answers",
+      "method": "POST",
+      "expected": 409,
+      "status": 409,
+      "elapsedMs": 8
+    },
+    {
+      "name": "Từ chối đáp án lặp",
+      "path": "/game/v1/matches/664ceefe-9aa1-4bef-99c8-c73b857a2999/answers",
+      "method": "POST",
+      "expected": 409,
+      "status": 409,
+      "elapsedMs": 8
+    },
+    {
+      "name": "Người chơi thứ hai nhận cùng kết quả",
+      "path": "/game/v1/matches/664ceefe-9aa1-4bef-99c8-c73b857a2999",
+      "method": "GET",
+      "expected": 200,
+      "status": 200,
+      "elapsedMs": 7
+    },
+    {
+      "name": "Đăng nhập pk-1b4e7903-59a2-4f2c-86b1-9438b4c86516@example.test",
+      "path": "/identity/v1/sessions",
+      "method": "POST",
+      "expected": 201,
+      "status": 201,
+      "elapsedMs": 86
+    },
+    {
+      "name": "Đăng nhập pk-79ae2573-7e33-4934-9e01-7ae9e7ca4f32@example.test",
+      "path": "/identity/v1/sessions",
+      "method": "POST",
+      "expected": 201,
+      "status": 201,
+      "elapsedMs": 45
+    },
+    {
+      "name": "Sai người trả lời",
+      "path": "/game/v1/matches/30afe54d-259a-4109-8a08-8e9e9438b05c/answers",
+      "method": "POST",
+      "expected": 409,
+      "status": 409,
+      "elapsedMs": 6
+    },
+    {
+      "name": "Từ chối đáp án lặp",
+      "path": "/game/v1/matches/30afe54d-259a-4109-8a08-8e9e9438b05c/answers",
+      "method": "POST",
+      "expected": 409,
+      "status": 409,
+      "elapsedMs": 7
+    },
+    {
+      "name": "Learning đang tắt",
+      "path": "/learning/health",
+      "method": "GET",
+      "expected": 503,
+      "status": 503,
+      "elapsedMs": 1006
+    },
+    {
+      "name": "Người chơi thứ hai nhận cùng kết quả",
+      "path": "/game/v1/matches/30afe54d-259a-4109-8a08-8e9e9438b05c",
+      "method": "GET",
+      "expected": 200,
+      "status": 200,
+      "elapsedMs": 7
+    },
+    {
+      "name": "Content quá thời gian chờ",
+      "path": "/content/v1/vocabulary",
+      "method": "GET",
+      "expected": 504,
+      "status": 504,
+      "elapsedMs": 4006
+    },
+    {
+      "name": "Đăng nhập pk-421fe058-25c8-4875-a32d-f743b5fab325@example.test",
+      "path": "/identity/v1/sessions",
+      "method": "POST",
+      "expected": 201,
+      "status": 201,
+      "elapsedMs": 103
+    },
+    {
+      "name": "Đăng nhập pk-d9dc554c-55e4-4978-8e54-f9850a0a5b2d@example.test",
+      "path": "/identity/v1/sessions",
+      "method": "POST",
+      "expected": 201,
+      "status": 201,
+      "elapsedMs": 53
+    },
+    {
+      "name": "Sai người trả lời",
+      "path": "/game/v1/matches/b1c34018-f4cc-47e2-95e8-d83bedb72cf5/answers",
+      "method": "POST",
+      "expected": 409,
+      "status": 409,
+      "elapsedMs": 8
+    },
+    {
+      "name": "Từ chối đáp án lặp",
+      "path": "/game/v1/matches/b1c34018-f4cc-47e2-95e8-d83bedb72cf5/answers",
+      "method": "POST",
+      "expected": 409,
+      "status": 409,
+      "elapsedMs": 8
+    },
+    {
+      "name": "Người chơi thứ hai nhận cùng kết quả",
+      "path": "/game/v1/matches/b1c34018-f4cc-47e2-95e8-d83bedb72cf5",
+      "method": "GET",
+      "expected": 200,
+      "status": 200,
+      "elapsedMs": 9
+    }
+  ],
+  "faults": [
+    {
+      "scenario": "baseline",
+      "matchId": "664ceefe-9aa1-4bef-99c8-c73b857a2999",
+      "firstRewardStates": [
+        "PENDING",
+        "PENDING"
+      ],
+      "finalRewardStates": [
+        "APPLIED",
+        "APPLIED"
+      ],
+      "scores": [
+        894,
+        447
+      ],
+      "ledgerEntries": 2,
+      "totalAwarded": 16,
+      "settlementMs": 795,
+      "recoveryAfterRestartMs": null
+    },
+    {
+      "scenario": "learning-stopped",
+      "matchId": "30afe54d-259a-4109-8a08-8e9e9438b05c",
+      "firstRewardStates": [
+        "PENDING",
+        "PENDING"
+      ],
+      "finalRewardStates": [
+        "APPLIED",
+        "APPLIED"
+      ],
+      "scores": [
+        885,
+        447
+      ],
+      "ledgerEntries": 2,
+      "totalAwarded": 16,
+      "settlementMs": 3541,
+      "recoveryAfterRestartMs": 2362
+    },
+    {
+      "scenario": "learning-slow",
+      "matchId": "b1c34018-f4cc-47e2-95e8-d83bedb72cf5",
+      "firstRewardStates": [
+        "PENDING",
+        "PENDING"
+      ],
+      "finalRewardStates": [
+        "APPLIED",
+        "APPLIED"
+      ],
+      "scores": [
+        894,
+        447
+      ],
+      "ledgerEntries": 2,
+      "totalAwarded": 16,
+      "settlementMs": 6001,
+      "recoveryAfterRestartMs": null
+    }
+  ],
+  "checks": {
+    "aiInternal": [
+      200,
+      200,
+      409,
+      409
+    ],
+    "duplicateReward": {
+      "processedEvent": "afce32d4-0728-4dcb-bc69-9e8f16cef918",
+      "ledgerEntries": 2
+    }
+  },
+  "assessmentProvider": "fixture",
+  "assessmentScore": 88,
+  "passed": true
+}

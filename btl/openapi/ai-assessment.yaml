@@ -1,0 +1,130 @@
+openapi: 3.0.3
+info:
+  title: TriceHSK BTL — ai-assessment
+  version: 1.0.0
+servers:
+- url: http://localhost:18080/assessment
+paths:
+  /internal/v1/assessments/{id}:
+    get:
+      summary: Xem job chấm phát âm nội bộ
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+        '404':
+          description: Xem job chấm phát âm nội bộ — yêu cầu bị từ chối
+        '503':
+          description: Không thể kết nối tới phụ thuộc
+        '504':
+          description: Hết hạn chờ phụ thuộc
+      servers:
+      - url: http://ai-assessment:3000
+      security:
+      - internal: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    delete:
+      summary: Hủy job còn chờ
+      responses:
+        '204':
+          description: Thành công
+        '409':
+          description: Hủy job còn chờ — yêu cầu bị từ chối
+        '503':
+          description: Không thể kết nối tới phụ thuộc
+        '504':
+          description: Hết hạn chờ phụ thuộc
+      servers:
+      - url: http://ai-assessment:3000
+      security:
+      - internal: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /internal/v1/assessments/{id}/result:
+    get:
+      summary: Lấy kết quả job đã hoàn tất
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+        '409':
+          description: Lấy kết quả job đã hoàn tất — yêu cầu bị từ chối
+        '503':
+          description: Không thể kết nối tới phụ thuộc
+        '504':
+          description: Hết hạn chờ phụ thuộc
+      servers:
+      - url: http://ai-assessment:3000
+      security:
+      - internal: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /internal/v1/assessments/{id}/retries:
+    post:
+      summary: Thử lại job lỗi hạ tầng
+      responses:
+        '202':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+        '409':
+          description: Thử lại job lỗi hạ tầng — yêu cầu bị từ chối
+        '503':
+          description: Không thể kết nối tới phụ thuộc
+        '504':
+          description: Hết hạn chờ phụ thuộc
+      servers:
+      - url: http://ai-assessment:3000
+      security:
+      - internal: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /health:
+    get:
+      summary: Trạng thái dịch vụ
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+        '503':
+          description: Trạng thái dịch vụ — yêu cầu bị từ chối
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+    internal:
+      type: http
+      scheme: bearer

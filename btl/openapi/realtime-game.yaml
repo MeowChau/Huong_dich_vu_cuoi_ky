@@ -1,0 +1,216 @@
+openapi: 3.0.3
+info:
+  title: TriceHSK BTL — realtime-game
+  version: 1.0.0
+servers:
+- url: http://localhost:18080/game
+paths:
+  /v1/matchmaking-tickets:
+    post:
+      summary: Ghép trận, từ chối học viên đang trong hàng đợi hoặc trận
+      responses:
+        '201':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+        '409':
+          description: Ghép trận, từ chối học viên đang trong hàng đợi hoặc trận —
+            yêu cầu bị từ chối
+        '503':
+          description: Không thể kết nối tới phụ thuộc
+        '504':
+          description: Hết hạn chờ phụ thuộc
+      security:
+      - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                hskLevel:
+                  type: integer
+              required:
+              - hskLevel
+            example:
+              hskLevel: 1
+  /v1/matchmaking-tickets/{id}:
+    get:
+      summary: Xem trạng thái phiếu
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+        '404':
+          description: Xem trạng thái phiếu — yêu cầu bị từ chối
+        '503':
+          description: Không thể kết nối tới phụ thuộc
+        '504':
+          description: Hết hạn chờ phụ thuộc
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    delete:
+      summary: Rời hàng đợi
+      responses:
+        '204':
+          description: Thành công
+        '409':
+          description: Rời hàng đợi — yêu cầu bị từ chối
+        '503':
+          description: Không thể kết nối tới phụ thuộc
+        '504':
+          description: Hết hạn chờ phụ thuộc
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /v1/matches:
+    get:
+      summary: Lịch sử PK của học viên
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Lịch sử PK của học viên — yêu cầu bị từ chối
+        '503':
+          description: Không thể kết nối tới phụ thuộc
+        '504':
+          description: Hết hạn chờ phụ thuộc
+      security:
+      - bearer: []
+  /v1/matches/{id}:
+    get:
+      summary: Trận đấu và trạng thái thưởng
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+        '404':
+          description: Trận đấu và trạng thái thưởng — yêu cầu bị từ chối
+        '503':
+          description: Không thể kết nối tới phụ thuộc
+        '504':
+          description: Hết hạn chờ phụ thuộc
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /v1/matches/{id}/ready:
+    post:
+      summary: Báo sẵn sàng
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+        '409':
+          description: Báo sẵn sàng — yêu cầu bị từ chối
+        '503':
+          description: Không thể kết nối tới phụ thuộc
+        '504':
+          description: Hết hạn chờ phụ thuộc
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /v1/matches/{id}/answers:
+    post:
+      summary: Nộp đáp án, kiểm tra lượt và hạn
+      responses:
+        '201':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+        '409':
+          description: Nộp đáp án, kiểm tra lượt và hạn — yêu cầu bị từ chối
+        '503':
+          description: Không thể kết nối tới phụ thuộc
+        '504':
+          description: Hết hạn chờ phụ thuộc
+        '422':
+          description: Quá hạn trả lời hoặc sai mã câu/đáp án
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                questionId:
+                  type: string
+                optionId:
+                  type: string
+              required:
+              - questionId
+              - optionId
+            example:
+              questionId: f113e320-7c04-4c30-a88c-000000000001
+              optionId: A
+  /health:
+    get:
+      summary: Trạng thái dịch vụ
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+        '503':
+          description: Trạng thái dịch vụ — yêu cầu bị từ chối
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+    internal:
+      type: http
+      scheme: bearer

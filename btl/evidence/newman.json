@@ -1,0 +1,99 @@
+{
+  "requests": {
+    "total": 21,
+    "pending": 0,
+    "failed": 0
+  },
+  "assertions": {
+    "total": 22,
+    "pending": 0,
+    "failed": 0
+  },
+  "cases": [
+    {
+      "name": "Health identity",
+      "status": 200
+    },
+    {
+      "name": "Health content",
+      "status": 200
+    },
+    {
+      "name": "Health learning",
+      "status": 200
+    },
+    {
+      "name": "Health game",
+      "status": 200
+    },
+    {
+      "name": "Health assessment",
+      "status": 200
+    },
+    {
+      "name": "Đăng ký học viên",
+      "status": 201
+    },
+    {
+      "name": "Email trùng",
+      "status": 422
+    },
+    {
+      "name": "Đăng nhập học viên thử",
+      "status": 201
+    },
+    {
+      "name": "Đăng nhập quản trị viên",
+      "status": 201
+    },
+    {
+      "name": "Xem hồ sơ Identity",
+      "status": 200
+    },
+    {
+      "name": "Từ vựng công khai",
+      "status": 200
+    },
+    {
+      "name": "Câu hỏi công khai",
+      "status": 200
+    },
+    {
+      "name": "Bộ luyện lặp câu",
+      "status": 422
+    },
+    {
+      "name": "Xem hồ sơ học",
+      "status": 200
+    },
+    {
+      "name": "Lưu tiến độ từ",
+      "status": 201
+    },
+    {
+      "name": "Chấm phát âm thiếu audio",
+      "status": 422
+    },
+    {
+      "name": "Vào hàng đợi",
+      "status": 201
+    },
+    {
+      "name": "Vào hàng đợi trùng",
+      "status": 409
+    },
+    {
+      "name": "Rời hàng đợi",
+      "status": 204
+    },
+    {
+      "name": "Thu hồi phiên",
+      "status": 204
+    },
+    {
+      "name": "Phiên đã thu hồi",
+      "status": 401
+    }
+  ],
+  "failures": []
+}

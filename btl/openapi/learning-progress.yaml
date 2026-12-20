@@ -1,0 +1,257 @@
+openapi: 3.0.3
+info:
+  title: TriceHSK BTL — learning-progress
+  version: 1.0.0
+servers:
+- url: http://localhost:18080/learning
+paths:
+  /v1/profiles/me:
+    get:
+      summary: Xem hồ sơ học
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Xem hồ sơ học — yêu cầu bị từ chối
+        '503':
+          description: Không thể kết nối tới phụ thuộc
+        '504':
+          description: Hết hạn chờ phụ thuộc
+      security:
+      - bearer: []
+  /v1/profiles/me/goals:
+    patch:
+      summary: Mục tiêu học không được thấp hơn trình độ hiện tại
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+        '422':
+          description: Mục tiêu HSK thấp hơn cấp hiện tại hoặc nằm ngoài phạm vi hợp
+            lệ
+        '503':
+          description: Không thể kết nối tới phụ thuộc
+        '504':
+          description: Hết hạn chờ phụ thuộc
+      security:
+      - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                targetHskLevel:
+                  type: integer
+              required:
+              - targetHskLevel
+            example:
+              targetHskLevel: 4
+  /v1/check-ins:
+    post:
+      summary: Điểm danh GMT+7. Yêu cầu lặp trả 200
+      responses:
+        '201':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Điểm danh GMT+7. Yêu cầu lặp trả 200 — yêu cầu bị từ chối
+        '503':
+          description: Không thể kết nối tới phụ thuộc
+        '504':
+          description: Hết hạn chờ phụ thuộc
+        '200':
+          description: Đã điểm danh ngày hiện tại, trả kết quả cũ
+      security:
+      - bearer: []
+  /v1/vocabulary-progress:
+    post:
+      summary: Lưu tiến độ từ
+      responses:
+        '201':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+        '422':
+          description: Lưu tiến độ từ — yêu cầu bị từ chối
+        '503':
+          description: Không thể kết nối tới phụ thuộc
+        '504':
+          description: Hết hạn chờ phụ thuộc
+      security:
+      - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                vocabularyId:
+                  type: string
+                status:
+                  type: string
+              required:
+              - vocabularyId
+              - status
+            example:
+              vocabularyId: 00000000-0000-4000-8000-000000000001
+              status: needs_review
+    get:
+      summary: Xem tiến độ từ
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Xem tiến độ từ — yêu cầu bị từ chối
+        '503':
+          description: Không thể kết nối tới phụ thuộc
+        '504':
+          description: Hết hạn chờ phụ thuộc
+      security:
+      - bearer: []
+  /v1/leaderboard:
+    get:
+      summary: Bảng xếp hạng theo Linh Thạch
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Bảng xếp hạng theo Linh Thạch — yêu cầu bị từ chối
+        '503':
+          description: Không thể kết nối tới phụ thuộc
+        '504':
+          description: Hết hạn chờ phụ thuộc
+      security:
+      - bearer: []
+  /v1/assessment-requests:
+    post:
+      summary: Nhận yêu cầu chấm phát âm
+      responses:
+        '202':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+        '422':
+          description: Nhận yêu cầu chấm phát âm — yêu cầu bị từ chối
+        '503':
+          description: Không thể kết nối tới phụ thuộc
+        '504':
+          description: Hết hạn chờ phụ thuộc
+      security:
+      - bearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                kind:
+                  type: string
+                audioFileId:
+                  type: string
+                referenceText:
+                  type: string
+              required:
+              - audioFileId
+              - referenceText
+            example:
+              kind: pronunciation
+              audioFileId: 00000000-0000-4000-8000-000000000001
+              referenceText: 你好
+  /v1/assessment-requests/{id}:
+    get:
+      summary: Tra cứu yêu cầu phát âm của học viên
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+        '404':
+          description: Tra cứu yêu cầu phát âm của học viên — yêu cầu bị từ chối
+        '503':
+          description: Không thể kết nối tới phụ thuộc
+        '504':
+          description: Hết hạn chờ phụ thuộc
+      security:
+      - bearer: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /internal/v1/matches/{id}/rewards:
+    get:
+      summary: Đối soát phần thưởng PK
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Đối soát phần thưởng PK — yêu cầu bị từ chối
+        '503':
+          description: Không thể kết nối tới phụ thuộc
+        '504':
+          description: Hết hạn chờ phụ thuộc
+      servers:
+      - url: http://learning-progress:3000
+      security:
+      - internal: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /health:
+    get:
+      summary: Trạng thái dịch vụ
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+        '503':
+          description: Trạng thái dịch vụ — yêu cầu bị từ chối
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+    internal:
+      type: http
+      scheme: bearer

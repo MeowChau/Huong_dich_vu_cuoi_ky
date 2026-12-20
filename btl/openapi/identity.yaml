@@ -1,0 +1,143 @@
+openapi: 3.0.3
+info:
+  title: TriceHSK BTL — identity
+  version: 1.0.0
+servers:
+- url: http://localhost:18080/identity
+paths:
+  /v1/users:
+    post:
+      summary: Tạo học viên
+      responses:
+        '201':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+        '422':
+          description: Tạo học viên — yêu cầu bị từ chối
+        '503':
+          description: Không thể kết nối tới phụ thuộc
+        '504':
+          description: Hết hạn chờ phụ thuộc
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+                firstName:
+                  type: string
+              required:
+              - email
+              - password
+              - firstName
+            example:
+              email: student@example.test
+              password: local-test-only
+              firstName: Học viên
+  /v1/sessions:
+    post:
+      summary: Đăng nhập
+      responses:
+        '201':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          description: Đăng nhập — yêu cầu bị từ chối
+        '503':
+          description: Không thể kết nối tới phụ thuộc
+        '504':
+          description: Hết hạn chờ phụ thuộc
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+              required:
+              - email
+              - password
+            example:
+              email: chau@demo.test
+              password: local-test-only
+  /v1/users/{userId}:
+    get:
+      summary: Xem hồ sơ được phép
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+        '403':
+          description: Xem hồ sơ được phép — yêu cầu bị từ chối
+        '503':
+          description: Không thể kết nối tới phụ thuộc
+        '504':
+          description: Hết hạn chờ phụ thuộc
+      security:
+      - bearer: []
+      parameters:
+      - name: userId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /v1/sessions/{sessionId}:
+    delete:
+      summary: Thu hồi phiên
+      responses:
+        '204':
+          description: Thành công
+        '401':
+          description: Thu hồi phiên — yêu cầu bị từ chối
+        '503':
+          description: Không thể kết nối tới phụ thuộc
+        '504':
+          description: Hết hạn chờ phụ thuộc
+      security:
+      - bearer: []
+      parameters:
+      - name: sessionId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /health:
+    get:
+      summary: Trạng thái dịch vụ
+      responses:
+        '200':
+          description: Thành công
+          content:
+            application/json:
+              schema:
+                type: object
+        '503':
+          description: Trạng thái dịch vụ — yêu cầu bị từ chối
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+    internal:
+      type: http
+      scheme: bearer

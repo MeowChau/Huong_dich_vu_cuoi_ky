@@ -1,0 +1,52 @@
+map $http_upgrade $connection_upgrade {
+  default upgrade;
+  '' close;
+}
+limit_req_zone $binary_remote_addr zone=tricehsk:10m rate=15r/s;
+server {
+  listen 8080;
+  server_tokens off;
+  resolver 127.0.0.11 ipv6=off valid=2s;
+  resolver_timeout 1s;
+  client_max_body_size 3m;
+  proxy_http_version 1.1;
+  proxy_connect_timeout 1s;
+  proxy_read_timeout 4s;
+  proxy_send_timeout 4s;
+  proxy_next_upstream off;
+  proxy_set_header X-Request-ID $request_id;
+  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+  error_page 502 503 = @unavailable;
+  error_page 504 = @timeout;
+  location @unavailable {
+    default_type application/json;
+    return 503 '{"code":"DEPENDENCY_UNAVAILABLE","retryable":true}';
+  }
+  location @timeout {
+    default_type application/json;
+    return 504 '{"code":"DEPENDENCY_TIMEOUT","retryable":true}';
+  }
+  location ~ ^/(identity|content|learning|game|assessment)/internal(?:/|$) { return 404; }
+  location = /health {
+    default_type application/json;
+    return 200 '{"service":"gateway","status":"UP"}';
+  }
+  location /identity/ { limit_req zone=tricehsk burst=40 nodelay; set $identity_upstream ${IDENTITY_SERVICE_URL}; rewrite ^/identity/(.*)$ /$1 break; proxy_pass $identity_upstream; }
+  location /content/ { limit_req zone=tricehsk burst=40 nodelay; set $content_upstream ${CONTENT_SERVICE_URL}; rewrite ^/content/(.*)$ /$1 break; proxy_pass $content_upstream; }
+  location /learning/ { limit_req zone=tricehsk burst=40 nodelay; set $learning_upstream ${LEARNING_SERVICE_URL}; rewrite ^/learning/(.*)$ /$1 break; proxy_pass $learning_upstream; }
+  location /game/ { limit_req zone=tricehsk burst=40 nodelay; set $game_upstream ${GAME_SERVICE_URL}; rewrite ^/game/(.*)$ /$1 break; proxy_pass $game_upstream; }
+  location = /assessment/health { set $ai_upstream ${AI_SERVICE_URL}; proxy_pass $ai_upstream/health; }
+  location /socket.io/ {
+    set $socket_upstream ${GAME_SERVICE_URL};
+    proxy_pass $socket_upstream;
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $connection_upgrade;
+    proxy_set_header X-Request-ID $request_id;
+    proxy_read_timeout 75s;
+  }
+  location / {
+    root /usr/share/nginx/html;
+    try_files $uri $uri/ =404;
+  }
+}

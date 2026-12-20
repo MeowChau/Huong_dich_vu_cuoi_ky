@@ -1,0 +1,21 @@
+{
+  "name": "tricehsk-btl",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@nestjs/common": "11.1.18",
+    "@nestjs/core": "11.1.18",
+    "@nestjs/platform-express": "11.1.18",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2",
+    "pg": "8.20.0",
+    "amqplib": "0.10.9",
+    "ioredis": "5.11.1",
+    "jsonwebtoken": "9.0.3",
+    "socket.io": "4.8.3",
+    "socket.io-client": "4.8.3"
+  }
+}
