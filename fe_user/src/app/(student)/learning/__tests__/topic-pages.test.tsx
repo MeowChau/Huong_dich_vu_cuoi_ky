@@ -8,6 +8,7 @@ import type { HskTopic, HskWord } from "@/lib/api/types";
 
 jest.mock("@/lib/api/catalog",()=>({getTopics:jest.fn(),getWords:jest.fn(),getLessonWords:jest.fn()}));
 jest.mock("@/lib/api/server",()=>({getApiUser:jest.fn()}));
+jest.mock("@/lib/api/btl", () => ({ gateway: jest.fn(), getBtlCatalogTopics: jest.fn() }));
 jest.mock("next/navigation",()=>({useRouter:()=>({refresh:jest.fn()})}));
 jest.mock("@/components/shell/study-tracker",()=>({StudyTracker:()=>null}));
 
