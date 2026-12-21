@@ -1,0 +1,361 @@
+.page {
+  --home-ink: #0b3054;
+  --home-text: #31546c;
+  --home-surface: #fff;
+  --home-border: #e0eef5;
+  --home-divider: #d7e6ef;
+  --home-icon: #d1f8fb;
+  --home-shadow: 0 5px 18px #0d507014;
+  min-height: calc(100svh - 4rem);
+  color: var(--home-ink);
+  background: radial-gradient(ellipse at 44% 18%, #f4fbff 0, #eaf5fc 67%, #e1f2fa 100%);
+}
+
+:global(.dark) .page {
+  --home-ink: #e3f5ff;
+  --home-text: #b2c9dc;
+  --home-surface: #102a42;
+  --home-border: #224760;
+  --home-divider: #284961;
+  --home-icon: #184760;
+  --home-shadow: 0 6px 20px #020d1b55;
+  background: radial-gradient(ellipse at 44% 18%, #17354c, #08192b 80%);
+}
+
+.content {
+  max-width: 78rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 2.4vw, 2rem) clamp(1rem, 3vw, 2.65rem) 3.5rem;
+}
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: clamp(18rem, 25vw, 22rem);
+  overflow: hidden;
+  border-radius: clamp(1.25rem, 2.3vw, 1.75rem);
+  background: #08213e;
+  color: #fff;
+}
+
+.scene {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background: linear-gradient(90deg, #123a6333, transparent 64%), url("/brand/btl-home/study-room.webp") center / cover no-repeat;
+}
+
+.heroCopy {
+  position: relative;
+  z-index: 1;
+  padding: clamp(1.75rem, 4.9vw, 3.8rem) 0 clamp(1.75rem, 4vw, 3rem) clamp(1.75rem, 5.6vw, 4.4rem);
+}
+
+.heroCopy h1 {
+  margin: 0;
+  color: #f7fcff;
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(2.7rem, 5.45vw, 4.35rem);
+  font-weight: 850;
+  line-height: 1.03;
+  letter-spacing: -.055em;
+}
+
+.heroCopy h1 em {
+  color: #55f4fa;
+  font-style: normal;
+}
+
+.heroCopy p {
+  max-width: min(39ch, 38vw);
+  margin-top: .55rem;
+  color: #e1f3ff;
+  font-size: clamp(.86rem, 1.32vw, 1.02rem);
+  line-height: 1.55;
+}
+
+.start {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .65rem;
+  min-height: 2.85rem;
+  margin-top: .85rem;
+  padding: .6rem 1.2rem;
+  border: 1px solid #87fdff;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #92faff, #49e8f1);
+  color: #092b45;
+  font-weight: 800;
+  box-shadow: 0 4px 15px #001c36a8;
+  transition: background-color 150ms, box-shadow 150ms;
+}
+
+.start:hover {
+  background: #a9fcff;
+  box-shadow: 0 4px 17px #39e2e85c;
+}
+
+.start:focus-visible, .activity:focus-visible {
+  outline: 3px solid #1cd6e5;
+  outline-offset: 3px;
+}
+
+.mascot {
+  position: absolute;
+  z-index: -1;
+  right: 11%;
+  bottom: 7%;
+  height: 91%;
+  aspect-ratio: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 12px 12px #00142fb0);
+}
+
+.mascot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.catalog {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: stretch;
+  margin-top: .95rem;
+  overflow: hidden;
+  border: 1px solid var(--home-border);
+  border-radius: 1.05rem;
+  background: var(--home-surface);
+  box-shadow: var(--home-shadow);
+  scroll-margin-top: 6rem;
+}
+
+.catalog h2,
+.activities h2,
+.activity h3 {
+  color: var(--home-ink);
+  font-family: var(--font-display), sans-serif;
+  font-weight: 800;
+  letter-spacing: -.035em;
+}
+
+.catalog h2 {
+  display: grid;
+  align-items: center;
+  min-height: 4.6rem;
+  padding: .8rem clamp(1.7rem, 4.7vw, 3.45rem) .8rem clamp(1rem, 3vw, 2.15rem);
+  background: linear-gradient(95deg, var(--home-surface), var(--home-icon));
+  clip-path: polygon(0 0, calc(100% - .9rem) 0, 100% 50%, calc(100% - .9rem) 100%, 0 100%);
+  font-size: clamp(1rem, 2vw, 1.4rem);
+}
+
+.catalogUnavailable {
+  display: grid;
+  align-content: center;
+  padding: .75rem 1rem;
+  color: var(--home-text);
+  font-size: .9rem;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  margin-block: .62rem;
+}
+
+.metric {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(.42rem, 1.3vw, .85rem);
+  min-width: 0;
+  padding: .1rem clamp(.45rem, 1vw, 1rem);
+}
+
+.metric + .metric {
+  border-left: 1px solid var(--home-divider);
+}
+
+.metricIcon {
+  display: grid;
+  flex: 0 0 auto;
+  width: 2.65rem;
+  height: 2.65rem;
+  place-items: center;
+  border-radius: .85rem;
+  background: var(--home-icon);
+}
+
+.metricText {
+  display: flex;
+  flex-direction: column-reverse;
+  min-width: 0;
+}
+
+.metricText dt {
+  color: var(--home-text);
+  font-size: clamp(.72rem, 1.2vw, .86rem);
+  line-height: 1.15;
+}
+
+.metricText dd {
+  font-family: var(--font-display), sans-serif;
+  font-size: clamp(1.3rem, 2.25vw, 1.75rem);
+  font-weight: 850;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.035em;
+  line-height: 1.12;
+}
+
+.activities {
+  margin-top: clamp(1.05rem, 1.6vw, 1.5rem);
+  scroll-margin-top: 6rem;
+}
+
+.activities h2 {
+  margin-bottom: .55rem;
+  font-size: clamp(1.35rem, 2.3vw, 1.75rem);
+  line-height: 1.2;
+}
+
+.activityGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(.65rem, 1.25vw, 1.1rem);
+}
+
+.activity {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--home-border);
+  border-radius: 1rem;
+  background: var(--home-surface);
+  box-shadow: var(--home-shadow);
+  transition: transform 170ms, box-shadow 170ms, border-color 170ms;
+}
+
+.activity:hover {
+  transform: translateY(-3px);
+  border-color: #55dce5;
+  box-shadow: 0 7px 20px #10839b26;
+}
+
+.activityArt {
+  aspect-ratio: 2.65;
+  overflow: hidden;
+  background: #e4f9fa;
+}
+
+.activityArt img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.activityCopy {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: .35rem;
+  padding: .58rem clamp(.65rem, 1.4vw, 1.05rem) .8rem;
+}
+
+.activityCopy svg {
+  flex-shrink: 0;
+}
+
+.activity h3 {
+  font-size: clamp(.96rem, 1.45vw, 1.16rem);
+  line-height: 1.2;
+}
+
+.activity p {
+  margin-top: .22rem;
+  color: var(--home-text);
+  font-size: clamp(.75rem, 1.17vw, .91rem);
+  line-height: 1.35;
+}
+
+@media (max-width: 53rem) {
+  .activityGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 40rem) {
+  .hero {
+    min-height: 0;
+    align-items: start;
+  }
+
+  .heroCopy {
+    padding: 1.55rem 1.4rem 12.5rem;
+  }
+
+  .heroCopy h1 {
+    font-size: clamp(2.3rem, 9.6vw, 3.55rem);
+  }
+
+  .heroCopy p {
+    max-width: 37ch;
+  }
+
+  .scene {
+    top: auto;
+    height: 14rem;
+    background: linear-gradient(180deg, #08213e 2%, transparent 45%), url("/brand/btl-home/study-room.webp") 80% center / auto 100% no-repeat;
+  }
+
+  .mascot {
+    right: 50%;
+    bottom: 1.1rem;
+    height: 10.9rem;
+    transform: translateX(62%);
+  }
+
+  .catalog {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .catalog h2 {
+    min-height: 0;
+    padding: .62rem .95rem;
+    clip-path: none;
+    border-bottom: 1px solid var(--home-divider);
+  }
+
+  .metric {
+    flex-direction: column;
+    gap: .25rem;
+    text-align: center;
+  }
+
+  .metricIcon {
+    width: 1.7rem;
+    height: 1.7rem;
+    border-radius: .5rem;
+  }
+
+  .metricIcon svg {
+    width: 1rem;
+    height: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .start, .activity {
+    transition: none;
+  }
+
+  .activity:hover {
+    transform: none;
+  }
+}
